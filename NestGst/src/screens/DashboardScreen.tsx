@@ -17,9 +17,14 @@ interface Props {
 }
 
 export default function DashboardScreen({ onNavigateTab }: Props) {
-  const { tenant } = useAuth();
+  const { user, tenant } = useAuth();
   const [data, setData] = useState<any>(null);
   const [refreshing, setRefreshing] = useState(false);
+
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const firstName = (user?.name || 'Owner').split(' ')[0].toUpperCase();
 
   const fade = useRef(new Animated.Value(0)).current;
 
@@ -54,11 +59,13 @@ export default function DashboardScreen({ onNavigateTab }: Props) {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
     >
       <Animated.View style={{ opacity: fade }}>
-        {/* Header Banner */}
-        <View style={styles.banner}>
-          <Text style={styles.bannerTitle}>{tenant?.companyName || 'NestGST'}</Text>
-          <Text style={styles.bannerSub}>
-            Mode: {tenant?.gstType || 'NON_GST'} • {tenant?.industryProfile || 'GENERAL'}
+        {/* Greeting Header matching NestHR */}
+        <View style={styles.greetingBox}>
+          <Text style={styles.greetingTitle}>
+            {greeting}, {firstName} 👋
+          </Text>
+          <Text style={S.small}>
+            {tenant?.companyName || 'NestGST'} • {tenant?.gstType || 'NON_GST'}
           </Text>
         </View>
 
@@ -143,16 +150,15 @@ export default function DashboardScreen({ onNavigateTab }: Props) {
 
 const styles = StyleSheet.create({
   pad: { padding: 16 },
-  banner: {
-    backgroundColor: C.primaryDark,
-    borderWidth: 2,
-    borderColor: C.black,
-    borderRadius: 8,
-    padding: 16,
+  greetingBox: {
     marginBottom: 14,
   },
-  bannerTitle: { fontSize: 20, fontWeight: '400', color: C.white },
-  bannerSub: { fontSize: 12, fontWeight: '400', color: 'rgba(255,255,255,0.8)', marginTop: 4 },
+  greetingTitle: {
+    fontSize: 22,
+    fontWeight: '400',
+    color: C.black,
+    marginBottom: 2,
+  },
   actionsRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
   actionBtn: { flex: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },

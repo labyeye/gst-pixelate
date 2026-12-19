@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { useAuth } from "@/contexts/AuthContext";
 import { gstAPI, purchaseAPI, reportsAPI, inventoryAPI } from "@/services/api";
 import { formatCurrency } from "@/lib/utils";
 import {
@@ -12,6 +14,7 @@ import {
   ShoppingCart,
   Package,
   ArrowRight,
+  Zap,
 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -144,49 +147,72 @@ export default function DashboardPage() {
     { label: "90+ Days", key: "over90" as keyof AgeingTotals, color: "text-red-800", bg: "bg-red-100 border-red-400" },
   ];
 
+  const { user, tenant } = useAuth();
   const maxRevenue = monthly.length ? Math.max(...monthly.map((m) => m.revenue), 1) : 1;
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const firstName = (user?.name || "Owner").split(" ")[0].toUpperCase();
 
   return (
     <AppLayout title="Dashboard">
       <div className="space-y-5">
 
-        {/* Welcome banner */}
-        <div className="border-2 border-black p-5 bg-[#024BAB] flex items-center justify-between">
+        {/* Greeting + Quick Action Buttons matching NestHR */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="font-display font-bold text-xl text-white mb-0.5">GST Overview</h2>
-            <p className="text-white/70 text-sm">Current financial year at a glance</p>
+            <h2 className="font-display text-2xl text-black">
+              {greeting}, {firstName} 👋
+            </h2>
+            <p className="text-gray-500 text-sm">
+              Here&apos;s your {isGst ? "GST & billing" : "counter & khata"} overview for today ({tenant?.gstType || "NON_GST"})
+            </p>
           </div>
-          {data && (
-            <div className="text-right hidden sm:block">
-              <p className="text-white/70 text-xs uppercase font-bold tracking-wider">FY Revenue</p>
-              <p className="font-display font-bold text-2xl text-white">{formatCurrency(data.fyRevenue)}</p>
-            </div>
-          )}
+          <div className="flex items-center gap-2.5">
+            <Link
+              to="/pos"
+              className="border-2 border-black bg-[#024BAB] text-white px-4 py-2 text-sm inline-flex items-center gap-2 hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
+            >
+              <Zap className="w-4 h-4" /> Fast POS
+            </Link>
+            <Link
+              to="/invoices"
+              className="border-2 border-black bg-[#FA731C] text-white px-4 py-2 text-sm inline-flex items-center gap-2 hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
+            >
+              <FileText className="w-4 h-4" /> Invoices
+            </Link>
+          </div>
         </div>
 
-        {/* KPI cards */}
+        {/* KPI cards — horizontal NestHR layout */}
         {loading ? (
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="border-2 border-black p-5 animate-pulse">
-                <div className="h-3 bg-gray-200 rounded w-1/2 mb-3" />
-                <div className="h-7 bg-gray-200 rounded w-3/4 mb-2" />
-                <div className="h-2.5 bg-gray-100 rounded w-1/3" />
+              <div key={i} className="border-2 border-black bg-white p-4 animate-pulse flex items-center gap-3.5">
+                <div className="w-11 h-11 bg-gray-200 border-2 border-black shrink-0" />
+                <div className="flex-1">
+                  <div className="h-6 bg-gray-200 rounded w-1/2 mb-2" />
+                  <div className="h-3 bg-gray-100 rounded w-2/3" />
+                </div>
               </div>
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-            {stats.map((s) => (
-              <div key={s.label} className="border-2 border-black p-5">
-                <div className="flex items-start justify-between mb-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground leading-tight pr-2">{s.label}</p>
-                  <div className={`w-8 h-8 ${s.color} border-2 border-black flex items-center justify-center shrink-0`}>
-                    <s.icon className="w-4 h-4 text-white" />
-                  </div>
+            {stats.map((s, idx) => (
+              <div
+                key={s.label}
+                style={{ ["--i" as string]: idx }}
+                className="border-2 border-black bg-white p-4 flex items-center gap-3.5"
+              >
+                <div className={`w-11 h-11 ${s.color} border-2 border-black flex items-center justify-center shrink-0`}>
+                  <s.icon className="w-5 h-5 text-white" />
                 </div>
-                <p className="font-display font-bold text-xl text-black mb-1">{s.value}</p>
-                <p className="text-xs text-muted-foreground font-medium">{s.sub}</p>
+                <div className="min-w-0">
+                  <p className="font-display text-xl sm:text-2xl text-black leading-tight truncate">{s.value}</p>
+                  <p className="text-[11px] uppercase tracking-wider text-gray-500 truncate mt-0.5">{s.label}</p>
+                  <p className="text-xs text-gray-500 truncate">{s.sub}</p>
+                </div>
               </div>
             ))}
           </div>

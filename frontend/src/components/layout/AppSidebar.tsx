@@ -134,7 +134,7 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
       {/* Logo */}
       <div
         className={cn(
-          "h-14 flex items-center border-b-2 border-black shrink-0",
+          "h-16 flex items-center border-b-2 border-black shrink-0",
           collapsed ? "lg:justify-center lg:px-2 px-4 gap-3" : "px-4 gap-3",
         )}
       >
@@ -148,13 +148,13 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
             <img
               src={nestgstSmallBg}
               alt="NestGST"
-              className="w-8 h-8 object-contain border-2 border-black shrink-0"
+              className="w-9 h-9 object-contain border-2 border-black shrink-0"
             />
           ) : (
             <img
               src={nestgstLogoNoBg}
               alt="NestGST"
-              className="h-8 w-auto object-contain"
+              className="h-10 w-auto object-contain"
             />
           )}
         </div>
