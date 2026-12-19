@@ -10,6 +10,8 @@ if (token) api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 
 export const authAPI = {
   login: (d: { email: string; password: string }) => api.post("/auth/login", d),
+  verify2FA: (pendingToken: string, code: string) =>
+    api.post("/auth/2fa/verify", { pendingToken, code }),
   register: (d: Record<string, string>) => api.post("/auth/register", d),
   me: () => api.get("/auth/me"),
 };

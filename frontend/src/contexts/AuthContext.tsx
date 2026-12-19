@@ -37,7 +37,13 @@ interface AuthContextType {
   login: (
     email: string,
     password: string,
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{
+    success: boolean;
+    requires2FA?: boolean;
+    pendingToken?: string;
+    error?: string;
+  }>;
+  completeLogin: (userData: User, accessToken: string, tenantData?: Tenant | null) => void;
   logout: () => void;
   refreshTenant: () => Promise<void>;
 }
@@ -71,15 +77,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [token]);
 
+  const completeLogin = (userData: User, t: string, tenantData?: Tenant | null) => {
+    localStorage.setItem("nestgst_token", t);
+    api.defaults.headers.common["Authorization"] = `Bearer ${t}`;
+    setToken(t);
+    setUser(userData);
+    setTenant(tenantData ?? (userData as unknown as { tenant?: Tenant })?.tenant ?? null);
+  };
+
   const login = async (email: string, password: string) => {
     try {
       const { data } = await api.post("/auth/login", { email, password });
+      if (data.requires2FA) {
+        return { success: false, requires2FA: true, pendingToken: data.pendingToken };
+      }
       const t = data.accessToken || data.token;
-      localStorage.setItem("nestgst_token", t);
-      api.defaults.headers.common["Authorization"] = `Bearer ${t}`;
-      setToken(t);
-      setUser(data.user);
-      setTenant(data.user?.tenant ?? null);
+      completeLogin(data.user, t, data.user?.tenant ?? null);
       return { success: true };
     } catch (err: unknown) {
       const msg =
@@ -116,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: !!user,
         isLoading,
         login,
+        completeLogin,
         logout,
         refreshTenant,
       }}

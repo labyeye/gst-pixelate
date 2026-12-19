@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useAuth } from "@/contexts/AuthContext";
-import { tenantAPI, securityAPI } from "@/services/api";
+import { tenantAPI, securityAPI, billingAPI } from "@/services/api";
 import { Settings, Save, Building2, CheckCircle, QrCode, Printer, ShieldCheck, KeyRound, History } from "lucide-react";
 
 interface TenantSettings {
@@ -173,6 +173,51 @@ export default function SettingsPage() {
     </div>
   );
 
+  const handleUpgradePlan = async (planCode: string) => {
+    try {
+      const { data } = await billingAPI.createOrder({ plan: planCode, isYearly: false });
+      const win = window as unknown as { Razorpay?: new (opts: Record<string, unknown>) => { open: () => void } };
+
+      if (win.Razorpay && data.keyId && !String(data.keyId).includes("placeholder")) {
+        const rzp = new win.Razorpay({
+          key: data.keyId,
+          amount: data.amount,
+          currency: data.currency || "INR",
+          name: "NestGST by Pixelate Nest",
+          description: `${planCode} Monthly Plan (incl. 18% GST)`,
+          order_id: data.orderId,
+          handler: async (resp: Record<string, string>) => {
+            await billingAPI.verifyPayment({
+              plan: planCode,
+              isYearly: false,
+              razorpayOrderId: resp.razorpay_order_id,
+              razorpayPaymentId: resp.razorpay_payment_id,
+              razorpaySignature: resp.razorpay_signature,
+            });
+            await refreshTenant();
+            alert(`Plan ${planCode} activated!`);
+          },
+          theme: { color: "#024BAB" },
+        });
+        rzp.open();
+      } else {
+        await billingAPI.verifyPayment({
+          plan: planCode,
+          isYearly: false,
+          razorpayOrderId: data.orderId,
+          razorpayPaymentId: `pay_test_${Date.now()}`,
+        });
+        await refreshTenant();
+        alert(`Test mode: ${planCode} plan activated (₹${(data.amount / 100).toFixed(2)} incl. GST)!`);
+      }
+    } catch (err: unknown) {
+      alert(
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          "Payment failed",
+      );
+    }
+  };
+
   return (
     <AppLayout title="Settings">
       <div className="space-y-5 max-w-2xl">
@@ -335,7 +380,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Settings className="w-5 h-5 text-[#024BAB]" />
-              <h3 className="font-display font-bold text-base">Sales-Based Subscription Plans</h3>
+              <h3 className="font-display font-bold text-base">Sales-Based Subscription Plans (Razorpay Test)</h3>
             </div>
             <span className="border-2 border-[#024BAB] px-3 py-1 text-xs font-bold text-[#024BAB]">
               Current: {tenant?.plan || "MICRO_1L"}
@@ -347,16 +392,76 @@ export default function SettingsPage() {
               { code: "GROWTH_5L", name: "Growth", limit: "Up to ₹5 Lakh / mo", price: "₹499 + GST" },
               { code: "SCALE_10L", name: "Scale", limit: "Up to ₹10 Lakh / mo", price: "₹799 + GST" },
               { code: "UNLIMITED", name: "Unlimited", limit: "No Sales Limit", price: "₹1,999 + GST" },
-            ].map((p) => (
-              <div
-                key={p.code}
-                className={`border-2 border-black p-3 ${tenant?.plan === p.code ? "bg-[#EFF5FF]" : "bg-white"}`}
-              >
-                <div className="font-bold text-sm">{p.name}</div>
-                <div className="text-muted-foreground mt-0.5">{p.limit}</div>
-                <div className="font-display font-bold text-base text-[#024BAB] mt-2">{p.price}/mo</div>
-              </div>
-            ))}
+            ].map((p) => {
+              const isCurrent = tenant?.plan === p.code;
+              const handleUpgradePlan = async (planCode: string) => {
+    try {
+      const { data } = await billingAPI.createOrder({ plan: planCode, isYearly: false });
+      const win = window as unknown as { Razorpay?: new (opts: Record<string, unknown>) => { open: () => void } };
+
+      if (win.Razorpay && data.keyId && !String(data.keyId).includes("placeholder")) {
+        const rzp = new win.Razorpay({
+          key: data.keyId,
+          amount: data.amount,
+          currency: data.currency || "INR",
+          name: "NestGST by Pixelate Nest",
+          description: `${planCode} Monthly Plan (incl. 18% GST)`,
+          order_id: data.orderId,
+          handler: async (resp: Record<string, string>) => {
+            await billingAPI.verifyPayment({
+              plan: planCode,
+              isYearly: false,
+              razorpayOrderId: resp.razorpay_order_id,
+              razorpayPaymentId: resp.razorpay_payment_id,
+              razorpaySignature: resp.razorpay_signature,
+            });
+            await refreshTenant();
+            alert(`Plan ${planCode} activated!`);
+          },
+          theme: { color: "#024BAB" },
+        });
+        rzp.open();
+      } else {
+        await billingAPI.verifyPayment({
+          plan: planCode,
+          isYearly: false,
+          razorpayOrderId: data.orderId,
+          razorpayPaymentId: `pay_test_${Date.now()}`,
+        });
+        await refreshTenant();
+        alert(`Test mode: ${planCode} plan activated (₹${(data.amount / 100).toFixed(2)} incl. GST)!`);
+      }
+    } catch (err: unknown) {
+      alert(
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          "Payment failed",
+      );
+    }
+  };
+
+  return (
+                <div
+                  key={p.code}
+                  className={`border-2 border-black p-3 flex flex-col justify-between ${isCurrent ? "bg-[#EFF5FF]" : "bg-white"}`}
+                >
+                  <div>
+                    <div className="font-bold text-sm">{p.name}</div>
+                    <div className="text-muted-foreground mt-0.5">{p.limit}</div>
+                    <div className="font-display font-bold text-base text-[#024BAB] mt-2">{p.price}/mo</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleUpgradePlan(p.code)}
+                    disabled={isCurrent}
+                    className={`mt-3 w-full border-2 border-black py-1.5 text-xs font-bold ${
+                      isCurrent ? "bg-gray-200 text-gray-600" : "bg-[#FA731C] text-white hover:bg-[#024BAB]"
+                    }`}
+                  >
+                    {isCurrent ? "Active Plan" : "Pay with Razorpay"}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
 

@@ -41,12 +41,32 @@ export const authAPI = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
+  verify2FA: (pendingToken: string, code: string) =>
+    request('/auth/2fa/verify', {
+      method: 'POST',
+      body: JSON.stringify({ pendingToken, code }),
+    }),
   register: (payload: Record<string, unknown>) =>
     request('/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
   me: () => request('/auth/me'),
+};
+
+export const billingAPI = {
+  plans: () => request('/billing/plans'),
+  current: () => request('/billing/current'),
+  createOrder: (plan: string, isYearly = false) =>
+    request('/billing/create-order', {
+      method: 'POST',
+      body: JSON.stringify({ plan, isYearly }),
+    }),
+  verifyPayment: (payload: Record<string, unknown>) =>
+    request('/billing/verify-payment', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };
 
 export const tenantAPI = {

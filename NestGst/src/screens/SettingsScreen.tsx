@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { tenantAPI } from '../api/client';
+import { tenantAPI, billingAPI } from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
 import { C, S } from '../theme';
 
@@ -78,12 +78,38 @@ export default function SettingsScreen() {
       </View>
 
       <View style={S.card}>
-        <Text style={S.label}>Sales-Based Plans (+ 18% GST)</Text>
-        <View style={{ gap: 6 }}>
-          <Text style={S.small}>• Up to ₹1 Lakh sales/mo → ₹299 + GST</Text>
-          <Text style={S.small}>• Up to ₹5 Lakh sales/mo → ₹499 + GST</Text>
-          <Text style={S.small}>• Up to ₹10 Lakh sales/mo → ₹799 + GST</Text>
-          <Text style={S.small}>• Unlimited sales → ₹1,999 + GST</Text>
+        <Text style={S.label}>Sales-Based Plans (+ 18% GST • Razorpay Test)</Text>
+        <View style={{ gap: 8 }}>
+          {[
+            { code: 'MICRO_1L', label: 'Up to ₹1L/mo → ₹299 + GST' },
+            { code: 'GROWTH_5L', label: 'Up to ₹5L/mo → ₹499 + GST' },
+            { code: 'SCALE_10L', label: 'Up to ₹10L/mo → ₹799 + GST' },
+            { code: 'UNLIMITED', label: 'Unlimited → ₹1,999 + GST' },
+          ].map((p) => (
+            <View key={p.code} style={S.rowBetween}>
+              <Text style={S.small}>{p.label}</Text>
+              <TouchableOpacity
+                style={styles.payBtn}
+                onPress={async () => {
+                  try {
+                    const order = await billingAPI.createOrder(p.code, false);
+                    await billingAPI.verifyPayment({
+                      plan: p.code,
+                      isYearly: false,
+                      razorpayOrderId: order.orderId,
+                      razorpayPaymentId: `pay_test_${Date.now()}`,
+                    });
+                    await refreshTenant();
+                    Alert.alert('Activated', `${p.code} plan activated (Test Mode)`);
+                  } catch (err: any) {
+                    Alert.alert('Error', err.message || 'Payment failed');
+                  }
+                }}
+              >
+                <Text style={styles.payBtnText}>Activate</Text>
+              </TouchableOpacity>
+            </View>
+          ))}
         </View>
       </View>
 
@@ -110,4 +136,13 @@ const styles = StyleSheet.create({
   },
   modeActive: { backgroundColor: C.primaryDark },
   modeText: { fontSize: 12, fontWeight: '700', color: C.black },
+  payBtn: {
+    backgroundColor: C.secondary,
+    borderWidth: 2,
+    borderColor: C.black,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  payBtnText: { fontSize: 11, fontWeight: '800', color: C.white },
 });

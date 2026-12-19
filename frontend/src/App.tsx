@@ -64,7 +64,7 @@ function AppRoutes() {
       <Route
         path="/register"
         element={
-          isAuthenticated ? <Navigate to="/" replace /> : <RegisterPage />
+          isAuthenticated ? <Navigate to="/" replace /> : <LoginPage defaultMode="register" />
         }
       />
       <Route

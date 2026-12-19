@@ -25,7 +25,13 @@ interface AuthContextValue {
   login: (
     email: string,
     password: string,
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{
+    success: boolean;
+    requires2FA?: boolean;
+    pendingToken?: string;
+    error?: string;
+  }>;
+  completeLogin: (userData: UserInfo, token: string, tenantData?: TenantInfo | null) => void;
   register: (
     payload: Record<string, unknown>,
   ) => Promise<{ success: boolean; error?: string }>;
@@ -39,13 +45,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [tenant, setTenant] = useState<TenantInfo | null>(null);
 
+  const completeLogin = (userData: UserInfo, token: string, tenantData?: TenantInfo | null) => {
+    setApiToken(token);
+    setUser(userData);
+    setTenant(tenantData || null);
+  };
+
   const login = async (email: string, password: string) => {
     try {
       const data = await authAPI.login(email, password);
+      if (data.requires2FA) {
+        return { success: false, requires2FA: true, pendingToken: data.pendingToken };
+      }
       const token = data.accessToken || data.token;
-      setApiToken(token);
-      setUser(data.user);
-      setTenant(data.user?.tenant || null);
+      completeLogin(data.user, token, data.user?.tenant || null);
       return { success: true };
     } catch (err: any) {
       return { success: false, error: err.message || 'Login failed' };
@@ -87,6 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         tenant,
         isAuthenticated: !!user,
         login,
+        completeLogin,
         register,
         logout,
         refreshTenant,
