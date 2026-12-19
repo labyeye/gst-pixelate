@@ -59,8 +59,16 @@ const tenantSchema = new mongoose.Schema(
     },
     plan: {
       type: String,
-      enum: ["STARTER", "GROWTH", "ENTERPRISE"],
-      default: "STARTER",
+      enum: [
+        "MICRO_1L",
+        "GROWTH_5L",
+        "SCALE_10L",
+        "UNLIMITED",
+        "STARTER",
+        "GROWTH",
+        "ENTERPRISE",
+      ],
+      default: "MICRO_1L",
     },
     trialEndsAt: Date,
     subscriptionEndsAt: Date,

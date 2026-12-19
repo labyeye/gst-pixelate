@@ -331,16 +331,32 @@ export default function SettingsPage() {
         </div>
 
         {/* Plan Info */}
-        <div className="border-2 border-black p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <Settings className="w-5 h-5 text-[#024BAB]" />
-            <h3 className="font-display font-bold text-base">Subscription</h3>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="border-2 border-[#024BAB] px-3 py-1 text-sm font-bold text-[#024BAB]">
-              {tenant?.plan || "STARTER"}
+        <div className="border-2 border-black p-5 bg-white space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Settings className="w-5 h-5 text-[#024BAB]" />
+              <h3 className="font-display font-bold text-base">Sales-Based Subscription Plans</h3>
+            </div>
+            <span className="border-2 border-[#024BAB] px-3 py-1 text-xs font-bold text-[#024BAB]">
+              Current: {tenant?.plan || "MICRO_1L"}
             </span>
-            <span className="text-sm text-muted-foreground">Current plan</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            {[
+              { code: "MICRO_1L", name: "Micro", limit: "Up to ₹1 Lakh / mo", price: "₹299 + GST" },
+              { code: "GROWTH_5L", name: "Growth", limit: "Up to ₹5 Lakh / mo", price: "₹499 + GST" },
+              { code: "SCALE_10L", name: "Scale", limit: "Up to ₹10 Lakh / mo", price: "₹799 + GST" },
+              { code: "UNLIMITED", name: "Unlimited", limit: "No Sales Limit", price: "₹1,999 + GST" },
+            ].map((p) => (
+              <div
+                key={p.code}
+                className={`border-2 border-black p-3 ${tenant?.plan === p.code ? "bg-[#EFF5FF]" : "bg-white"}`}
+              >
+                <div className="font-bold text-sm">{p.name}</div>
+                <div className="text-muted-foreground mt-0.5">{p.limit}</div>
+                <div className="font-display font-bold text-base text-[#024BAB] mt-2">{p.price}/mo</div>
+              </div>
+            ))}
           </div>
         </div>
 

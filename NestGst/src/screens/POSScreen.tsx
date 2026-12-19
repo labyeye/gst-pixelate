@@ -126,6 +126,33 @@ export default function POSScreen() {
     <ScrollView style={S.screen} contentContainerStyle={styles.pad}>
       <Text style={[S.h2, { marginBottom: 10 }]}>⚡ Fast POS Counter</Text>
 
+      {/* 1-Tap Quick Amount Bar (Bina type kiye bill banao) */}
+      <View style={[S.card, { backgroundColor: '#FEF3C7' }]}>
+        <Text style={S.label}>1-Tap Quick Amount (No Typing Needed)</Text>
+        <View style={styles.quickAmtRow}>
+          {[10, 20, 50, 100, 200, 500].map((amt) => (
+            <TouchableOpacity
+              key={amt}
+              style={styles.quickAmtBtn}
+              onPress={() =>
+                setCart((prev) => [
+                  ...prev,
+                  {
+                    description: `Counter ₹${amt}`,
+                    quantity: 1,
+                    rate: amt,
+                    gstRate: 0,
+                    modifiers: [],
+                  },
+                ])
+              }
+            >
+              <Text style={styles.quickAmtText}>+₹{amt}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
       {/* Quick custom item */}
       <View style={[S.card, styles.customRow]}>
         <TextInput
@@ -240,6 +267,16 @@ export default function POSScreen() {
 
 const styles = StyleSheet.create({
   pad: { padding: 16 },
+  quickAmtRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  quickAmtBtn: {
+    backgroundColor: C.white,
+    borderWidth: 2,
+    borderColor: C.black,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  quickAmtText: { fontSize: 14, fontWeight: '800', color: C.primaryDark },
   customRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   tile: { width: '48.5%', minHeight: 82, justifyContent: 'space-between' },

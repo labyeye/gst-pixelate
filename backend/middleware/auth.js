@@ -4,9 +4,13 @@ const Tenant = require("../models/Tenant");
 const GSTInvoice = require("../models/GSTInvoice");
 
 const PLAN_LIMITS = {
-  STARTER: { maxUsers: 5, maxInvoices: 1000 },
-  GROWTH:  { maxUsers: 25, maxInvoices: null },
-  ENTERPRISE: { maxUsers: null, maxInvoices: null },
+  MICRO_1L: { maxUsers: 2, maxMonthlySales: 100000, maxInvoices: null },
+  GROWTH_5L: { maxUsers: 5, maxMonthlySales: 500000, maxInvoices: null },
+  SCALE_10L: { maxUsers: 15, maxMonthlySales: 1000000, maxInvoices: null },
+  UNLIMITED: { maxUsers: null, maxMonthlySales: null, maxInvoices: null },
+  STARTER: { maxUsers: 5, maxMonthlySales: 100000, maxInvoices: 1000 },
+  GROWTH: { maxUsers: 25, maxMonthlySales: 500000, maxInvoices: null },
+  ENTERPRISE: { maxUsers: null, maxMonthlySales: null, maxInvoices: null },
 };
 
 exports.protect = async (req, res, next) => {
@@ -63,17 +67,43 @@ exports.authorize = (...roles) => (req, res, next) => {
   next();
 };
 
-// Middleware: enforce invoice count limit for STARTER plan
+// Middleware: enforce monthly sales turnover / invoice limit
 exports.checkInvoiceLimit = async (req, res, next) => {
   try {
     const limits = PLAN_LIMITS[req.tenant.plan];
-    if (!limits?.maxInvoices) return next(); // unlimited plan
-    const count = await GSTInvoice.countDocuments({ tenantId: req.tenant._id, status: { $ne: "CANCELLED" } });
-    if (count >= limits.maxInvoices) {
-      return res.status(402).json({
-        message: `Invoice limit reached (${limits.maxInvoices} invoices on ${req.tenant.plan} plan). Upgrade to create more.`,
-        code: "INVOICE_LIMIT",
-      });
+    if (!limits) return next();
+
+    if (limits.maxMonthlySales) {
+      const now = new Date();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const agg = await GSTInvoice.aggregate([
+        {
+          $match: {
+            tenantId: req.tenant._id,
+            status: { $ne: "CANCELLED" },
+            invoiceType: { $nin: ["QUOTATION", "PROFORMA", "DELIVERY_CHALLAN"] },
+            invoiceDate: { $gte: startOfMonth },
+          },
+        },
+        { $group: { _id: null, total: { $sum: "$totalAmount" } } },
+      ]);
+      const currentSales = agg[0]?.total || 0;
+      if (currentSales >= limits.maxMonthlySales) {
+        return res.status(402).json({
+          message: `Monthly sales limit of ₹${limits.maxMonthlySales.toLocaleString("en-IN")} reached on ${req.tenant.plan} plan. Upgrade to continue billing.`,
+          code: "SALES_LIMIT",
+        });
+      }
+    }
+
+    if (limits.maxInvoices) {
+      const count = await GSTInvoice.countDocuments({ tenantId: req.tenant._id, status: { $ne: "CANCELLED" } });
+      if (count >= limits.maxInvoices) {
+        return res.status(402).json({
+          message: `Invoice limit reached (${limits.maxInvoices} invoices on ${req.tenant.plan} plan). Upgrade to create more.`,
+          code: "INVOICE_LIMIT",
+        });
+      }
     }
     next();
   } catch (err) {

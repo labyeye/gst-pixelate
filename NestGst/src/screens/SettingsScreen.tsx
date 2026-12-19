@@ -77,6 +77,16 @@ export default function SettingsScreen() {
         </TouchableOpacity>
       </View>
 
+      <View style={S.card}>
+        <Text style={S.label}>Sales-Based Plans (+ 18% GST)</Text>
+        <View style={{ gap: 6 }}>
+          <Text style={S.small}>• Up to ₹1 Lakh sales/mo → ₹299 + GST</Text>
+          <Text style={S.small}>• Up to ₹5 Lakh sales/mo → ₹499 + GST</Text>
+          <Text style={S.small}>• Up to ₹10 Lakh sales/mo → ₹799 + GST</Text>
+          <Text style={S.small}>• Unlimited sales → ₹1,999 + GST</Text>
+        </View>
+      </View>
+
       <TouchableOpacity
         style={[S.btnSecondary, { borderColor: C.danger }]}
         onPress={logout}

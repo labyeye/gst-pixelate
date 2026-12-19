@@ -272,27 +272,56 @@ export default function POSPage() {
             </button>
           </div>
 
-          {/* Quick Custom Item (Chai / Counter entry) */}
-          <div className="border-2 border-dashed border-gray-400 p-2.5 flex gap-2 items-center bg-gray-50">
-            <input
-              value={customName}
-              onChange={(e) => setCustomName(e.target.value)}
-              placeholder="Quick item (e.g. Masala Chai)"
-              className="border border-black px-2.5 py-1.5 text-xs flex-1 bg-white"
-            />
-            <input
-              type="number"
-              value={customRate}
-              onChange={(e) => setCustomRate(e.target.value)}
-              placeholder="₹ Rate"
-              className="border border-black px-2.5 py-1.5 text-xs w-24 bg-white"
-            />
-            <button
-              onClick={addCustomItem}
-              className="border-2 border-black px-3 py-1.5 text-xs font-bold bg-white hover:bg-gray-100"
-            >
-              + Add
-            </button>
+          {/* Quick Custom Item & 1-Tap Amount Buttons (Ultra-simple mode) */}
+          <div className="border-2 border-black p-3 bg-amber-50 space-y-2">
+            <div className="text-xs font-bold uppercase text-black">
+              1-Tap Quick Bill (Bina Type Kiye / No Typing Needed)
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {[10, 15, 20, 30, 50, 100, 200, 500].map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() =>
+                    setCart((prev) => [
+                      ...prev,
+                      {
+                        description: `Counter Sale ₹${amt}`,
+                        quantity: 1,
+                        unit: "NOS",
+                        rate: amt,
+                        gstRate: 0,
+                        modifiers: [],
+                      },
+                    ])
+                  }
+                  className="border-2 border-black bg-white px-3 py-1.5 text-sm font-extrabold hover:bg-[#FA731C] hover:text-white transition-colors"
+                >
+                  +₹{amt}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2 items-center pt-1">
+              <input
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+                placeholder="Item name (optional, e.g. Chai)"
+                className="border border-black px-2.5 py-1.5 text-xs flex-1 bg-white"
+              />
+              <input
+                type="number"
+                value={customRate}
+                onChange={(e) => setCustomRate(e.target.value)}
+                placeholder="₹ Amount"
+                className="border border-black px-2.5 py-1.5 text-xs w-24 bg-white"
+              />
+              <button
+                onClick={addCustomItem}
+                className="border-2 border-black px-3 py-1.5 text-xs font-bold bg-white hover:bg-gray-100"
+              >
+                + Add
+              </button>
+            </div>
           </div>
 
           {/* 1-Tap Product Tiles */}
