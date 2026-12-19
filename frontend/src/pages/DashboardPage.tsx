@@ -124,18 +124,18 @@ export default function DashboardPage() {
       ? [
           { label: "This Month Revenue", value: formatCurrency(data.monthRevenue), sub: `GST: ${formatCurrency(data.monthGST)}`, icon: IndianRupee, color: "bg-[#024BAB]" },
           { label: "Today's Cash & UPI", value: formatCurrency((data.todayCash || 0) + (data.todayUpi || 0)), sub: `Cash ${formatCurrency(data.todayCash || 0)} • UPI ${formatCurrency(data.todayUpi || 0)}`, icon: TrendingUp, color: "bg-[#FA731C]" },
-          { label: "Outstanding / Khata", value: formatCurrency(data.pendingReceivables || data.totalKhataReceivable || 0), sub: "Pending + partial", icon: Clock, color: "bg-yellow-400" },
-          { label: "Total Invoices", value: String(data.totalInvoices), sub: `${data.draftInvoices} draft`, icon: FileText, color: "bg-purple-500" },
-          { label: "Returns Filed", value: String(data.returnsFiled), sub: "This FY", icon: CheckCircle, color: "bg-green-500" },
-          { label: "Returns Pending", value: String(data.returnsPending), sub: "Action required", icon: AlertTriangle, color: "bg-red-500" },
+          { label: "Outstanding / Khata", value: formatCurrency(data.pendingReceivables || data.totalKhataReceivable || 0), sub: "Pending + partial", icon: Clock, color: "bg-[#024BAB]" },
+          { label: "Total Invoices", value: String(data.totalInvoices), sub: `${data.draftInvoices} draft`, icon: FileText, color: "bg-[#FA731C]" },
+          { label: "Returns Filed", value: String(data.returnsFiled), sub: "This FY", icon: CheckCircle, color: "bg-[#024BAB]" },
+          { label: "Returns Pending", value: String(data.returnsPending), sub: "Action required", icon: AlertTriangle, color: "bg-[#FA731C]" },
         ]
       : [
           { label: "Today's Sales", value: formatCurrency(data.todayTotal || 0), sub: `${data.todayBills || 0} bills today`, icon: IndianRupee, color: "bg-[#024BAB]" },
-          { label: "Today's Cash", value: formatCurrency(data.todayCash || 0), sub: "Counter cash drawer", icon: TrendingUp, color: "bg-green-600" },
-          { label: "Today's UPI", value: formatCurrency(data.todayUpi || 0), sub: "Digital / QR", icon: CheckCircle, color: "bg-[#FA731C]" },
-          { label: "Khata / Udhaar Due", value: formatCurrency(data.totalKhataReceivable || 0), sub: "Customer tabs", icon: Clock, color: "bg-yellow-500" },
-          { label: "This Month Sales", value: formatCurrency(data.monthRevenue), sub: `${data.gstType || "NON_GST"} mode (No GST)`, icon: FileText, color: "bg-purple-500" },
-          { label: "FY Total Sales", value: formatCurrency(data.fyRevenue), sub: `${data.totalInvoices} total bills`, icon: TrendingUp, color: "bg-black" },
+          { label: "Today's Cash", value: formatCurrency(data.todayCash || 0), sub: "Counter cash drawer", icon: TrendingUp, color: "bg-[#FA731C]" },
+          { label: "Today's UPI", value: formatCurrency(data.todayUpi || 0), sub: "Digital / QR", icon: CheckCircle, color: "bg-[#024BAB]" },
+          { label: "Khata / Udhaar Due", value: formatCurrency(data.totalKhataReceivable || 0), sub: "Customer tabs", icon: Clock, color: "bg-[#FA731C]" },
+          { label: "This Month Sales", value: formatCurrency(data.monthRevenue), sub: `${data.gstType || "NON_GST"} mode`, icon: FileText, color: "bg-[#024BAB]" },
+          { label: "FY Total Sales", value: formatCurrency(data.fyRevenue), sub: `${data.totalInvoices} total bills`, icon: TrendingUp, color: "bg-[#FA731C]" },
         ]
     : [];
 
@@ -184,11 +184,11 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* KPI cards — horizontal NestHR layout */}
+        {/* KPI cards — 5-col NestHR layout */}
         {loading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="border-2 border-black bg-white p-4 animate-pulse flex items-center gap-3.5">
+              <div key={i} className="border-2 border-black bg-white p-4 animate-pulse flex items-center gap-3">
                 <div className="w-11 h-11 bg-gray-200 border-2 border-black shrink-0" />
                 <div className="flex-1">
                   <div className="h-6 bg-gray-200 rounded w-1/2 mb-2" />
@@ -198,12 +198,12 @@ export default function DashboardPage() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {stats.map((s, idx) => (
               <div
                 key={s.label}
                 style={{ ["--i" as string]: idx }}
-                className="border-2 border-black bg-white p-4 flex items-center gap-3.5"
+                className="border-2 border-black bg-white p-3.5 flex items-center gap-3"
               >
                 <div className={`w-11 h-11 ${s.color} border-2 border-black flex items-center justify-center shrink-0`}>
                   <s.icon className="w-5 h-5 text-white" />
