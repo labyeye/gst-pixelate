@@ -170,31 +170,6 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
         </View>
 
         <Animated.View style={[styles.formWrap, slideUp(24)]}>
-          {!pending2FA && (
-            <View style={styles.segRow}>
-              <TouchableOpacity
-                onPress={() => setAuthMode('LOGIN')}
-                style={[styles.segBtn, authMode === 'LOGIN' && styles.segActiveBlue]}
-              >
-                <Text style={[styles.segText, authMode === 'LOGIN' && { color: C.white }]}>
-                  Sign In
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setAuthMode('REGISTER')}
-                style={[
-                  styles.segBtn,
-                  { borderLeftWidth: 2, borderLeftColor: C.black },
-                  authMode === 'REGISTER' && styles.segActiveOrange,
-                ]}
-              >
-                <Text style={[styles.segText, authMode === 'REGISTER' && { color: C.white }]}>
-                  Create Account
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
           {pending2FA ? (
             <>
               <Text style={styles.title}>Two-Factor Auth</Text>
@@ -286,12 +261,28 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                   <Text style={S.btnPrimaryText}>Sign In →</Text>
                 )}
               </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => setAuthMode('REGISTER')}
+                style={styles.switchBtn}
+              >
+                <Text style={styles.switchText}>
+                  New to NestGST?{' '}
+                  <Text style={styles.switchLink}>Create an account</Text>
+                </Text>
+              </TouchableOpacity>
             </>
           ) : (
             <>
-              <Text style={styles.title}>Create free workspace</Text>
+              <Text style={styles.title}>Create account</Text>
               <Text style={styles.subtitle}>
-                Starts at ₹299/mo + GST (up to ₹1L sales) • 14-day free trial
+                Set up your NestGST workspace ·{' '}
+                <Text
+                  style={styles.switchLink}
+                  onPress={() => setAuthMode('LOGIN')}
+                >
+                  Sign in
+                </Text>
               </Text>
 
               <Text style={S.label}>Tax Mode</Text>
@@ -391,14 +382,14 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
               </View>
 
               <TouchableOpacity
-                style={[S.btnOrange, loading && styles.disabled]}
+                style={[S.btnPrimary, loading && styles.disabled]}
                 onPress={handleRegister}
                 disabled={loading}
               >
                 {loading ? (
                   <ActivityIndicator color={C.white} />
                 ) : (
-                  <Text style={S.btnPrimaryText}>Create Account & Start →</Text>
+                  <Text style={S.btnPrimaryText}>Create Account →</Text>
                 )}
               </TouchableOpacity>
             </>
@@ -531,7 +522,8 @@ const styles = StyleSheet.create({
   pwToggleText: { fontSize: 11, fontWeight: '800', color: C.black },
   disabled: { opacity: 0.6 },
   switchBtn: { marginTop: 18, alignItems: 'center' },
-  switchLink: { color: C.black, fontWeight: '800', textDecorationLine: 'underline' },
+  switchText: { fontSize: 13, color: C.textLight },
+  switchLink: { color: C.primaryDark, fontWeight: '800' },
   legal: {
     marginTop: 22,
     textAlign: 'center',
