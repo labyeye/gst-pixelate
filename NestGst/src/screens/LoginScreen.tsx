@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Animated,
+  Image,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -16,6 +17,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
 import { C, S } from '../theme';
+
+const heroLogo = require('../assets/images/NestGSTLogowithBG.png');
 
 interface Props {
   onGoRegister: () => void;
@@ -81,13 +84,11 @@ export default function LoginScreen({ onGoRegister }: Props) {
         {/* Top Neo-Brutalist Blue Hero matching NestHR */}
         <View style={styles.hero}>
           <View style={styles.heroTopRow}>
-            <View style={styles.logoTile}>
-              <Text style={styles.logoLetter}>G</Text>
-            </View>
-            <View>
-              <Text style={styles.brandName}>NestGST</Text>
-              <Text style={styles.brandSub}>by Pixelate Nest</Text>
-            </View>
+            <Image
+              source={heroLogo}
+              style={styles.heroLogo}
+              resizeMode="contain"
+            />
           </View>
           <Text style={styles.heroHeadline}>
             Every bill. Every tax mode. One place.
@@ -208,15 +209,13 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 16,
   },
-  logoTile: {
-    width: 44,
-    height: 44,
+  heroLogo: {
+    width: 170,
+    height: 54,
     backgroundColor: C.white,
     borderWidth: 2,
     borderColor: C.black,
     borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   logoLetter: { fontSize: 22, fontWeight: '800', color: C.primaryDark },
   brandName: { fontSize: 22, fontWeight: '800', color: C.white },

@@ -23,6 +23,8 @@ import {
   FileCheck2,
 } from "lucide-react";
 import { useState } from "react";
+import nestgstLogoNoBg from "@/assets/NestGSTLogoNoBG.png";
+import nestgstSmallBg from "@/assets/NestGSTSmallLogowithBG.png";
 
 interface NavItem {
   title: string;
@@ -142,17 +144,19 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
             collapsed && "lg:justify-center",
           )}
         >
-          <div className="w-8 h-8 bg-[#024BAB] border-2 border-black flex items-center justify-center shrink-0">
-            <span className="text-white font-display font-bold text-sm">G</span>
-          </div>
-          <span
-            className={cn(
-              "font-display font-bold text-lg text-black",
-              collapsed && "lg:hidden",
-            )}
-          >
-            NestGST
-          </span>
+          {collapsed ? (
+            <img
+              src={nestgstSmallBg}
+              alt="NestGST"
+              className="w-8 h-8 object-contain border-2 border-black shrink-0"
+            />
+          ) : (
+            <img
+              src={nestgstLogoNoBg}
+              alt="NestGST"
+              className="h-8 w-auto object-contain"
+            />
+          )}
         </div>
         <button
           onClick={onClose}

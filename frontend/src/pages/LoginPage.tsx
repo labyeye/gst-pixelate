@@ -11,6 +11,8 @@ import {
   Wallet,
   BarChart2,
 } from "lucide-react";
+import nestgstLogoBg from "@/assets/NestGSTLogowithBG.png";
+import nestgstLogoNoBg from "@/assets/NestGSTLogoNoBG.png";
 
 function PrivacyFooter() {
   return (
@@ -71,17 +73,11 @@ export default function LoginPage() {
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center nb-shadow-sm">
-            <span className="text-[#024BAB] font-display font-bold text-xl">G</span>
-          </div>
-          <div>
-            <span className="font-display font-bold text-white text-2xl block leading-none">
-              NestGST
-            </span>
-            <span className="text-white/70 text-xs font-medium">
-              by Pixelate Nest
-            </span>
-          </div>
+          <img
+            src={nestgstLogoBg}
+            alt="NestGST"
+            className="h-14 w-auto object-contain bg-white border-2 border-black"
+          />
         </div>
 
         {/* Mini Neo-Brutalist Preview Card */}
@@ -134,13 +130,12 @@ export default function LoginPage() {
       {/* Right panel */}
       <div className="flex-1 bg-white flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md">
-          <div className="lg:hidden flex items-center justify-center gap-2.5 mb-8">
-            <div className="w-10 h-10 bg-[#024BAB] border-2 border-black flex items-center justify-center">
-              <span className="text-white font-display font-bold text-lg">G</span>
-            </div>
-            <span className="font-display font-bold text-2xl text-black">
-              NestGST
-            </span>
+          <div className="lg:hidden flex items-center justify-center mb-8">
+            <img
+              src={nestgstLogoNoBg}
+              alt="NestGST"
+              className="h-12 w-auto object-contain"
+            />
           </div>
 
           <div className="mb-8">

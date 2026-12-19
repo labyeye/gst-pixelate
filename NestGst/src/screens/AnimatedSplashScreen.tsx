@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, View } from 'react-native';
+
+const splashLogo = require('../assets/images/NestGSTLogowithBG.png');
 
 const ICON_SLIDE = 40;
 const ICON_DURATION = 400;
@@ -59,10 +61,11 @@ export default function AnimatedSplashScreen({ onDone }: Props) {
   return (
     <View style={styles.container}>
       <Animated.View style={[styles.brandBox, { opacity: groupOpacity }]}>
-        <View style={styles.logoTile}>
-          <Text style={styles.logoLetter}>G</Text>
-        </View>
-        <Text style={styles.brandName}>NestGST</Text>
+        <Image
+          source={splashLogo}
+          style={styles.logoImage}
+          resizeMode="contain"
+        />
         <Text style={styles.brandSub}>by Pixelate Nest</Text>
       </Animated.View>
 
@@ -98,16 +101,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 42,
   },
-  logoTile: {
-    width: 64,
-    height: 64,
+  logoImage: {
+    width: 190,
+    height: 68,
     backgroundColor: '#ffffff',
     borderWidth: 2,
     borderColor: '#000000',
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
+    borderRadius: 10,
+    marginBottom: 8,
   },
   logoLetter: {
     fontSize: 30,

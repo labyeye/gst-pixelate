@@ -21,6 +21,7 @@ import QuotesChallansPage from "@/pages/QuotesChallansPage";
 import PaymentsKhataPage from "@/pages/PaymentsKhataPage";
 import ExpensesPage from "@/pages/ExpensesPage";
 import NotFound from "@/pages/NotFound";
+import nestgstSmallBg from "@/assets/NestGSTSmallLogowithBG.png";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -30,9 +31,11 @@ function LoadingScreen() {
   return (
     <div className="min-h-screen bg-[#EFF5FF] flex items-center justify-center">
       <div className="flex flex-col items-center gap-4">
-        <div className="w-12 h-12 bg-[#024BAB] border-2 border-black flex items-center justify-center animate-bounce">
-          <span className="text-white font-display font-bold text-lg">G</span>
-        </div>
+        <img
+          src={nestgstSmallBg}
+          alt="NestGST"
+          className="w-12 h-12 object-contain border-2 border-black animate-bounce"
+        />
         <p className="text-sm font-medium text-muted-foreground">
           Loading NestGST...
         </p>

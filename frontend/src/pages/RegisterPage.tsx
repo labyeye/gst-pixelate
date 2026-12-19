@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, Check } from "lucide-react";
 import { authAPI } from "@/services/api";
 import { useAuth } from "@/contexts/AuthContext";
+import nestgstLogoBg from "@/assets/NestGSTLogowithBG.png";
 
 export default function RegisterPage() {
   const { login } = useAuth();
@@ -90,14 +91,11 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-white flex">
       <div className="hidden lg:flex w-1/2 bg-[#024BAB] border-r-2 border-black flex-col justify-between p-12">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-white border-2 border-black flex items-center justify-center">
-            <span className="text-[#024BAB] font-display font-bold text-lg">
-              G
-            </span>
-          </div>
-          <span className="font-display font-bold text-white text-2xl">
-            NestGST
-          </span>
+          <img
+            src={nestgstLogoBg}
+            alt="NestGST"
+            className="h-14 w-auto object-contain bg-white border-2 border-black"
+          />
         </div>
         <div>
           <h1 className="font-display font-bold text-5xl text-white leading-tight mb-6">
