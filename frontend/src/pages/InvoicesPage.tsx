@@ -1,6 +1,8 @@
 import { useEffect, useState, useRef } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { useAuth } from "@/contexts/AuthContext";
 import { gstAPI } from "@/services/api";
+import { buildInvoiceHTML } from "@/lib/buildInvoiceHTML";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import {
   Plus,
@@ -9,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Printer,
   FileSpreadsheet,
   X,
   Trash2,
@@ -587,6 +590,25 @@ export default function InvoicesPage() {
       inv.customerId?.name?.toLowerCase().includes(search.toLowerCase()),
   );
 
+  const { tenant } = useAuth();
+
+  const handlePrintA4 = async (inv: Invoice, e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const res = await gstAPI.invoice(inv._id);
+      const html = buildInvoiceHTML(res.data, tenant as Record<string, unknown> | null);
+      const w = window.open("", "_blank");
+      if (w) {
+        w.document.open();
+        w.document.write(html);
+        w.document.close();
+        setTimeout(() => w.print(), 400);
+      }
+    } catch {
+      alert("Could not load invoice for printing.");
+    }
+  };
+
   const handleDownloadPdf = async (inv: Invoice, e: React.MouseEvent) => {
     e.stopPropagation();
     setPdfLoading(inv._id);
@@ -748,18 +770,27 @@ export default function InvoicesPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <button
-                          onClick={(e) => handleDownloadPdf(inv, e)}
-                          disabled={pdfLoading === inv._id}
-                          title="Download PDF"
-                          className="border border-black/20 px-2 py-1 hover:bg-[#024BAB] hover:text-white hover:border-[#024BAB] transition-colors disabled:opacity-50"
-                        >
-                          {pdfLoading === inv._id ? (
-                            <span className="text-xs">...</span>
-                          ) : (
-                            <Download className="w-3.5 h-3.5" />
-                          )}
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={(e) => handlePrintA4(inv, e)}
+                            title="Print NestHR-style A4 Tax Invoice"
+                            className="border border-black/20 px-2 py-1 hover:bg-[#FA731C] hover:text-white hover:border-[#FA731C] transition-colors"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={(e) => handleDownloadPdf(inv, e)}
+                            disabled={pdfLoading === inv._id}
+                            title="Download PDF"
+                            className="border border-black/20 px-2 py-1 hover:bg-[#024BAB] hover:text-white hover:border-[#024BAB] transition-colors disabled:opacity-50"
+                          >
+                            {pdfLoading === inv._id ? (
+                              <span className="text-xs">...</span>
+                            ) : (
+                              <Download className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
