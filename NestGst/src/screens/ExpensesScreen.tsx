@@ -138,7 +138,7 @@ export default function ExpensesScreen({ onBack }: { onBack?: () => void }) {
             <TouchableOpacity
               onPress={() => expensesAPI.remove(e._id).then(load)}
             >
-              <Text style={{ fontSize: 11, fontWeight: '700', color: C.danger }}>
+              <Text style={{ fontSize: 11, fontWeight: '400', color: C.danger }}>
                 Delete
               </Text>
             </TouchableOpacity>
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.white,
   },
   chipActive: { backgroundColor: C.primaryDark },
-  chipText: { fontSize: 11, fontWeight: '700', color: C.black },
+  chipText: { fontSize: 11, fontWeight: '400', color: C.black },
   pmBtn: {
     borderWidth: 2,
     borderColor: C.black,

@@ -276,11 +276,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  quickAmtText: { fontSize: 14, fontWeight: '800', color: C.primaryDark },
+  quickAmtText: { fontSize: 14, fontWeight: '400', color: C.primaryDark },
   customRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   tile: { width: '48.5%', minHeight: 82, justifyContent: 'space-between' },
-  price: { fontSize: 16, fontWeight: '800', color: C.primaryDark, marginTop: 8 },
+  price: { fontSize: 16, fontWeight: '400', color: C.primaryDark, marginTop: 8 },
   cartItem: { borderBottomWidth: 1, borderBottomColor: '#E5E7EB', paddingVertical: 8 },
   addonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
   addonChip: {
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
   },
   addonActive: { backgroundColor: C.secondary, borderColor: C.secondary },
-  addonText: { fontSize: 11, fontWeight: '700', color: C.black },
+  addonText: { fontSize: 11, fontWeight: '400', color: C.black },
   payRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   payChip: {
     flex: 1,
@@ -304,5 +304,5 @@ const styles = StyleSheet.create({
     backgroundColor: C.white,
   },
   payActive: { backgroundColor: C.primaryDark },
-  payText: { fontSize: 12, fontWeight: '800', color: C.black },
+  payText: { fontSize: 12, fontWeight: '400', color: C.black },
 });

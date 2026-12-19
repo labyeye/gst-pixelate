@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.white,
   },
   segActive: { backgroundColor: C.primaryDark },
-  segText: { fontSize: 12, fontWeight: '800', color: C.black },
+  segText: { fontSize: 12, fontWeight: '400', color: C.black },
   gap: { marginBottom: 10 },
   row2: { flexDirection: 'row', gap: 10 },
 });

@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  arrow: { fontSize: 18, fontWeight: '800', color: C.primaryDark },
+  arrow: { fontSize: 18, fontWeight: '400', color: C.primaryDark },
   backBar: {
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -101,5 +101,5 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
     borderBottomColor: C.black,
   },
-  backText: { fontSize: 13, fontWeight: '800', color: C.primaryDark },
+  backText: { fontSize: 13, fontWeight: '400', color: C.primaryDark },
 });

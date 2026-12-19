@@ -197,7 +197,7 @@ export default function RegisterScreen({ onGoLogin }: Props) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: C.white },
-  title: { fontSize: 26, fontWeight: '800', color: C.black, marginBottom: 4 },
+  title: { fontSize: 26, fontWeight: '400', color: C.black, marginBottom: 4 },
   subtitle: { fontSize: 13, color: C.textLight, marginBottom: 18 },
   modeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
   modeChip: {
@@ -209,9 +209,9 @@ const styles = StyleSheet.create({
     backgroundColor: C.white,
   },
   modeChipActive: { backgroundColor: C.primary },
-  modeText: { fontSize: 12, fontWeight: '700', color: C.black },
+  modeText: { fontSize: 12, fontWeight: '400', color: C.black },
   modeTextActive: { color: C.white },
   field: { marginBottom: 14 },
   backBtn: { marginTop: 18, alignItems: 'center' },
-  backText: { fontSize: 13, fontWeight: '700', color: C.primaryDark },
+  backText: { fontSize: 13, fontWeight: '400', color: C.primaryDark },
 });

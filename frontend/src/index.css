@@ -213,3 +213,103 @@
     box-shadow: var(--nb-shadow);
   }
 }
+
+/* Status pills matching hrms-pixelate */
+span:is(
+    [class*="text-[9px]"],
+    [class*="text-[10px]"],
+    [class*="text-[11px]"],
+    [class*="text-xs"]
+  )[class*="uppercase"]:is([class*="font-bold"], [class*="font-semibold"]):is(
+    [class*="px-1.5"],
+    [class*="px-2"]
+  ):is([class*="py-0.5"], [class*="py-1"]):not([class*="bg-black/"], .no-nb) {
+  border: 2px solid #0a0a0a;
+  border-radius: 9999px;
+  box-shadow: 3px 3px 0px #0a0a0a;
+  margin-right: 3px;
+}
+
+/* Motion matching hrms-pixelate */
+@keyframes nb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nb-pop {
+  0% {
+    transform: scale(0.5) rotate(-8deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+main
+  :is(div, section, article, li, a, form):is(.border-2, .nb-card):not(
+    .no-nb,
+    .w-2,
+    .w-3,
+    .w-4,
+    .w-5,
+    .w-6,
+    .w-7,
+    .w-8,
+    .w-9,
+    .w-10,
+    .w-11,
+    .w-12,
+    .w-14,
+    .w-16
+  ) {
+  animation: nb-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+main
+  :is(div, span):is(.w-7, .w-8, .w-9, .w-10, .w-11, .w-12, .w-14, .w-16):is(
+    .border-2,
+    .border
+  ):has(> svg):not(.no-nb) {
+  animation: nb-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(180ms + var(--i, 0) * 60ms);
+  transition: transform 200ms ease;
+}
+
+main
+  :is(.border-2, .nb-card):hover
+  :is(div, span):is(.w-7, .w-8, .w-9, .w-10, .w-11, .w-12, .w-14, .w-16):is(
+    .border-2,
+    .border
+  ):has(> svg) {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main :is(div, section, article, li, a, form):is(.border-2, .nb-card),
+  main
+    :is(div, span):is(.w-7, .w-8, .w-9, .w-10, .w-11, .w-12, .w-14, .w-16):has(
+      > svg
+    ) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* App-wide cap matching hrms-pixelate: no text heavier than regular (400). */
+*,
+*::before,
+*::after {
+  font-weight: 400 !important;
+}

@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   pad: { padding: 16 },
   summaryRow: { flexDirection: 'row', gap: 10 },
   sumBox: { flex: 1 },
-  sumVal: { fontSize: 20, fontWeight: '800', color: C.primaryDark },
+  sumVal: { fontSize: 20, fontWeight: '400', color: C.primaryDark },
   filterRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   filterBtn: {
     borderWidth: 2,
@@ -263,8 +263,8 @@ const styles = StyleSheet.create({
     backgroundColor: C.white,
   },
   filterActive: { backgroundColor: C.danger },
-  filterText: { fontSize: 12, fontWeight: '800', color: C.black },
-  stockBadge: { fontSize: 16, fontWeight: '800' },
+  filterText: { fontSize: 12, fontWeight: '400', color: C.black },
+  stockBadge: { fontSize: 16, fontWeight: '400' },
   adjRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
   adjBtn: {
     borderWidth: 2,
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     backgroundColor: '#F3F4F6',
   },
-  adjText: { fontSize: 12, fontWeight: '800', color: C.black },
+  adjText: { fontSize: 12, fontWeight: '400', color: C.black },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.45)',

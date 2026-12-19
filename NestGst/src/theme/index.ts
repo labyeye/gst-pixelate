@@ -2,9 +2,9 @@ import { StyleSheet } from 'react-native';
 
 export const FONT = {
   regular: 'DMSans-Regular',
-  medium: 'DMSans-Medium',
-  semiBold: 'DMSans-SemiBold',
-  bold: 'DMSans-Bold',
+  medium: 'DMSans-Regular',
+  semiBold: 'DMSans-Regular',
+  bold: 'DMSans-Regular',
 };
 
 export const C = {
@@ -75,8 +75,9 @@ export const S = StyleSheet.create({
     gap: 8,
   },
   btnPrimaryText: {
+    fontFamily: FONT.bold,
     color: C.white,
-    fontWeight: '700',
+    fontWeight: '400',
     fontSize: 14,
   },
   btnOrange: {
@@ -112,11 +113,13 @@ export const S = StyleSheet.create({
     gap: 6,
   },
   btnSecondaryText: {
+    fontFamily: FONT.bold,
     color: C.black,
-    fontWeight: '700',
+    fontWeight: '400',
     fontSize: 14,
   },
   input: {
+    fontFamily: FONT.regular,
     backgroundColor: C.white,
     borderWidth: 2,
     borderRadius: 8,
@@ -124,7 +127,7 @@ export const S = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '400',
     color: C.black,
   },
 });

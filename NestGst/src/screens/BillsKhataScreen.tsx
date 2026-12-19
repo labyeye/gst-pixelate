@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.white,
   },
   segActive: { backgroundColor: C.primaryDark },
-  segText: { fontSize: 13, fontWeight: '800', color: C.black },
+  segText: { fontSize: 13, fontWeight: '400', color: C.black },
   settleBtn: {
     backgroundColor: C.success,
     borderWidth: 2,
@@ -131,5 +131,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  settleText: { fontSize: 11, fontWeight: '800', color: C.black },
+  settleText: { fontSize: 11, fontWeight: '400', color: C.black },
 });

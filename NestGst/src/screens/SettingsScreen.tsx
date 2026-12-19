@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.white,
   },
   modeActive: { backgroundColor: C.primaryDark },
-  modeText: { fontSize: 12, fontWeight: '700', color: C.black },
+  modeText: { fontSize: 12, fontWeight: '400', color: C.black },
   payBtn: {
     backgroundColor: C.secondary,
     borderWidth: 2,
@@ -144,5 +144,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  payBtnText: { fontSize: 11, fontWeight: '800', color: C.white },
+  payBtnText: { fontSize: 11, fontWeight: '400', color: C.white },
 });

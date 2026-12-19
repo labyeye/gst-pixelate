@@ -112,18 +112,18 @@ const styles = StyleSheet.create({
   },
   logoLetter: {
     fontSize: 30,
-    fontWeight: '800',
+    fontWeight: '400',
     color: '#024BAB',
   },
   brandName: {
     fontSize: 28,
-    fontWeight: '800',
+    fontWeight: '400',
     color: '#ffffff',
     letterSpacing: -0.5,
   },
   brandSub: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '400',
     color: 'rgba(255,255,255,0.75)',
     marginTop: 2,
   },
@@ -149,11 +149,11 @@ const styles = StyleSheet.create({
   iconBadgeText: {
     color: '#ffffff',
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '400',
   },
   iconLabel: {
     color: '#ffffff',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '400',
   },
 });

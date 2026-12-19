@@ -132,6 +132,6 @@ const styles = StyleSheet.create({
     backgroundColor: C.primaryDark,
     borderColor: C.black,
   },
-  tabText: { fontSize: 12, fontWeight: '700', color: C.black },
+  tabText: { fontSize: 12, fontWeight: '400', color: C.black },
   tabTextActive: { color: C.white },
 });
