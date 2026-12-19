@@ -91,54 +91,94 @@ export default function DashboardScreen({ onNavigateTab }: Props) {
           </TouchableOpacity>
         </View>
 
-        {/* Mode-aware KPI Grid */}
+        {/* Mode-aware KPI Grid (NestHR blue/orange horizontal cards) */}
         <View style={styles.grid}>
           {isGst ? (
             <>
               <View style={[S.card, styles.kpi]}>
-                <Text style={S.label}>Month Revenue</Text>
-                <Text style={styles.kpiVal}>{fmt(data?.monthRevenue)}</Text>
-                <Text style={S.small}>GST: {fmt(data?.monthGST)}</Text>
+                <View style={[styles.kpiBadge, { backgroundColor: C.primary }]}>
+                  <Text style={styles.kpiBadgeText}>₹</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.kpiVal}>{fmt(data?.monthRevenue)}</Text>
+                  <Text style={S.label}>Month Revenue</Text>
+                  <Text style={S.small}>GST: {fmt(data?.monthGST)}</Text>
+                </View>
               </View>
               <View style={[S.card, styles.kpi]}>
-                <Text style={S.label}>Today Cash + UPI</Text>
-                <Text style={styles.kpiVal}>
-                  {fmt((data?.todayCash || 0) + (data?.todayUpi || 0))}
-                </Text>
-                <Text style={S.small}>{data?.todayBills || 0} bills today</Text>
+                <View style={[styles.kpiBadge, { backgroundColor: C.secondary }]}>
+                  <Text style={styles.kpiBadgeText}>⚡</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.kpiVal}>
+                    {fmt((data?.todayCash || 0) + (data?.todayUpi || 0))}
+                  </Text>
+                  <Text style={S.label}>Today Cash+UPI</Text>
+                  <Text style={S.small}>{data?.todayBills || 0} bills</Text>
+                </View>
               </View>
               <View style={[S.card, styles.kpi]}>
-                <Text style={S.label}>Receivables</Text>
-                <Text style={styles.kpiVal}>{fmt(data?.pendingReceivables)}</Text>
-                <Text style={S.small}>Pending + Partial</Text>
+                <View style={[styles.kpiBadge, { backgroundColor: C.primary }]}>
+                  <Text style={styles.kpiBadgeText}>⏳</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.kpiVal}>{fmt(data?.pendingReceivables)}</Text>
+                  <Text style={S.label}>Receivables</Text>
+                  <Text style={S.small}>Pending</Text>
+                </View>
               </View>
               <View style={[S.card, styles.kpi]}>
-                <Text style={S.label}>Returns</Text>
-                <Text style={styles.kpiVal}>{data?.returnsFiled || 0} Filed</Text>
-                <Text style={S.small}>{data?.returnsPending || 0} Pending</Text>
+                <View style={[styles.kpiBadge, { backgroundColor: C.secondary }]}>
+                  <Text style={styles.kpiBadgeText}>📄</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.kpiVal}>{data?.returnsFiled || 0} Filed</Text>
+                  <Text style={S.label}>GST Returns</Text>
+                  <Text style={S.small}>{data?.returnsPending || 0} pending</Text>
+                </View>
               </View>
             </>
           ) : (
             <>
               <View style={[S.card, styles.kpi]}>
-                <Text style={S.label}>Today&apos;s Sales</Text>
-                <Text style={styles.kpiVal}>{fmt(data?.todayTotal)}</Text>
-                <Text style={S.small}>{data?.todayBills || 0} bills</Text>
+                <View style={[styles.kpiBadge, { backgroundColor: C.primary }]}>
+                  <Text style={styles.kpiBadgeText}>₹</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.kpiVal}>{fmt(data?.todayTotal)}</Text>
+                  <Text style={S.label}>Today Sales</Text>
+                  <Text style={S.small}>{data?.todayBills || 0} bills</Text>
+                </View>
               </View>
               <View style={[S.card, styles.kpi]}>
-                <Text style={S.label}>Cash Drawer</Text>
-                <Text style={styles.kpiVal}>{fmt(data?.todayCash)}</Text>
-                <Text style={S.small}>Today cash</Text>
+                <View style={[styles.kpiBadge, { backgroundColor: C.secondary }]}>
+                  <Text style={styles.kpiBadgeText}>💵</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.kpiVal}>{fmt(data?.todayCash)}</Text>
+                  <Text style={S.label}>Cash Drawer</Text>
+                  <Text style={S.small}>Today cash</Text>
+                </View>
               </View>
               <View style={[S.card, styles.kpi]}>
-                <Text style={S.label}>UPI / QR</Text>
-                <Text style={styles.kpiVal}>{fmt(data?.todayUpi)}</Text>
-                <Text style={S.small}>Today digital</Text>
+                <View style={[styles.kpiBadge, { backgroundColor: C.primary }]}>
+                  <Text style={styles.kpiBadgeText}>QR</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.kpiVal}>{fmt(data?.todayUpi)}</Text>
+                  <Text style={S.label}>UPI / QR</Text>
+                  <Text style={S.small}>Today digital</Text>
+                </View>
               </View>
               <View style={[S.card, styles.kpi]}>
-                <Text style={S.label}>Khata Due</Text>
-                <Text style={styles.kpiVal}>{fmt(data?.totalKhataReceivable)}</Text>
-                <Text style={S.small}>Customer udhaar</Text>
+                <View style={[styles.kpiBadge, { backgroundColor: C.secondary }]}>
+                  <Text style={styles.kpiBadgeText}>📒</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.kpiVal}>{fmt(data?.totalKhataReceivable)}</Text>
+                  <Text style={S.label}>Khata Due</Text>
+                  <Text style={S.small}>Udhaar</Text>
+                </View>
               </View>
             </>
           )}
@@ -162,6 +202,16 @@ const styles = StyleSheet.create({
   actionsRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
   actionBtn: { flex: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  kpi: { width: '48.5%' },
-  kpiVal: { fontSize: 20, fontWeight: '400', color: C.primaryDark, marginVertical: 4 },
+  kpi: { width: '48.5%', flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+  kpiBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: C.black,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kpiBadgeText: { color: C.white, fontSize: 14, fontWeight: '400' },
+  kpiVal: { fontSize: 17, fontWeight: '400', color: C.black, marginBottom: 2 },
 });

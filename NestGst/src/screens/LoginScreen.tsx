@@ -17,9 +17,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
 import { authAPI } from '../api/client';
-import { C, S } from '../theme';
+import { C, FONT } from '../theme';
 
-const heroLogo = require('../assets/images/NestGSTLogowithBG.png');
+// Drop your custom Lottie JSON in src/assets/lottie/login.json and swap the hero box with <LottieView> once lottie-react-native is linked.
+const logoNoBg = require('../assets/images/NestGSTLogoNoBG.png');
 
 const TAX_MODES = [
   { key: 'NON_GST', label: 'Non-GST' },
@@ -43,7 +44,7 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
   const [pending2FA, setPending2FA] = useState<string | null>(null);
   const [tfaCode, setTfaCode] = useState('');
 
-  // Register state (inline on same page like NestHR)
+  // Register state
   const [companyName, setCompanyName] = useState('');
   const [gstType, setGstType] = useState('NON_GST');
   const [gstin, setGstin] = useState('');
@@ -58,12 +59,12 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
     entrance.setValue(0);
     Animated.timing(entrance, {
       toValue: 1,
-      duration: 500,
+      duration: 600,
       useNativeDriver: true,
     }).start();
   }, [authMode, pending2FA, entrance]);
 
-  const slideUp = (distance = 22) => ({
+  const slideUp = (distance = 32) => ({
     opacity: entrance,
     transform: [
       {
@@ -136,65 +137,63 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
 
   return (
     <KeyboardAvoidingView
-      style={styles.flex}
+      style={styles.screen}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        style={styles.flex}
-        contentContainerStyle={{
-          flexGrow: 1,
-          paddingTop: insets.top,
-          paddingBottom: Math.max(insets.bottom, 24),
-        }}
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingTop: insets.top + 24, paddingBottom: Math.max(insets.bottom, 24) },
+        ]}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        {/* Top Neo-Brutalist Blue Hero matching NestHR */}
-        <View style={styles.hero}>
-          <View style={styles.heroTopRow}>
-            <Image
-              source={heroLogo}
-              style={styles.heroLogo}
-              resizeMode="contain"
-            />
-          </View>
-          <Text style={styles.heroHeadline}>
-            Every bill. Every tax mode. One place.
-          </Text>
+        {/* Clean white NestHR-style animated header / Lottie slot */}
+        <Animated.View style={[styles.lottieSlot, slideUp(40)]}>
+          <Image source={logoNoBg} style={styles.logo} resizeMode="contain" />
           <View style={styles.pillRow}>
-            {['Fast POS', 'Non-GST & GST', 'Khata & UPI'].map((tag) => (
-              <View key={tag} style={styles.pill}>
-                <Text style={styles.pillText}>{tag}</Text>
+            {['Fast POS', 'Non-GST & GST', 'Khata & UPI'].map((t) => (
+              <View key={t} style={styles.pill}>
+                <Text style={styles.pillText}>{t}</Text>
               </View>
             ))}
           </View>
-        </View>
+        </Animated.View>
 
-        <Animated.View style={[styles.formWrap, slideUp(24)]}>
-          {pending2FA ? (
+        <Animated.View style={slideUp(20)}>
+          <Text style={styles.cardTitle}>
+            {pending2FA !== null
+              ? 'Two-Factor Auth'
+              : authMode === 'LOGIN'
+                ? 'Login'
+                : 'Create account'}
+          </Text>
+
+          {pending2FA !== null ? (
             <>
-              <Text style={styles.title}>Two-Factor Auth</Text>
-              <Text style={styles.subtitle}>
-                Enter the 6-digit code from your authenticator app or a backup code
-              </Text>
-              <View style={styles.fieldGroup}>
-                <Text style={S.label}>Authenticator / Backup Code</Text>
-                <TextInput
-                  style={[S.input, { textAlign: 'center', letterSpacing: 6, fontSize: 18 }]}
-                  value={tfaCode}
-                  onChangeText={setTfaCode}
-                  placeholder="000000"
-                  maxLength={8}
-                />
+              <View style={styles.field}>
+                <Text style={styles.label}>Authentication Code</Text>
+                <View style={styles.inputRow}>
+                  <TextInput
+                    style={[styles.input, { textAlign: 'center', letterSpacing: 8, fontSize: 20 }]}
+                    value={tfaCode}
+                    onChangeText={setTfaCode}
+                    placeholder="000000"
+                    placeholderTextColor={C.textLight}
+                    maxLength={8}
+                    autoFocus
+                  />
+                </View>
               </View>
               <TouchableOpacity
-                style={S.btnPrimary}
+                style={styles.btnPrimary}
                 onPress={handleVerify2FA}
                 disabled={loading}
               >
                 {loading ? (
                   <ActivityIndicator color={C.white} />
                 ) : (
-                  <Text style={S.btnPrimaryText}>Verify & Sign In →</Text>
+                  <Text style={styles.btnPrimaryText}>Verify →</Text>
                 )}
               </TouchableOpacity>
               <TouchableOpacity
@@ -202,55 +201,50 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                   setPending2FA(null);
                   setTfaCode('');
                 }}
-                style={styles.switchBtn}
+                style={styles.linkBtn}
               >
-                <Text style={styles.switchLink}>← Back to login</Text>
+                <Text style={styles.linkText}>← Back to login</Text>
               </TouchableOpacity>
             </>
           ) : authMode === 'LOGIN' ? (
             <>
-              <Text style={styles.title}>Welcome back</Text>
-              <Text style={styles.subtitle}>
-                Sign in to your NestGST billing workspace
-              </Text>
-
-              <View style={styles.fieldGroup}>
-                <Text style={S.label}>Email</Text>
-                <TextInput
-                  style={S.input}
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="you@shop.com"
-                  placeholderTextColor={C.textLight}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
+              <View style={styles.field}>
+                <Text style={styles.label}>Email</Text>
+                <View style={styles.inputRow}>
+                  <TextInput
+                    style={styles.input}
+                    value={email}
+                    onChangeText={setEmail}
+                    placeholder="you@company.com"
+                    placeholderTextColor={C.textLight}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                  />
+                </View>
               </View>
 
-              <View style={styles.fieldGroup}>
-                <Text style={S.label}>Password</Text>
-                <View style={styles.pwWrap}>
+              <View style={styles.field}>
+                <Text style={styles.label}>Password</Text>
+                <View style={styles.inputRow}>
                   <TextInput
-                    style={styles.pwInput}
+                    style={styles.input}
                     value={password}
                     onChangeText={setPassword}
-                    placeholder="Enter password"
+                    placeholder="Your password"
                     placeholderTextColor={C.textLight}
                     secureTextEntry={!showPw}
                   />
                   <TouchableOpacity
                     onPress={() => setShowPw((v) => !v)}
-                    style={styles.pwToggle}
+                    style={styles.eyeBtn}
                   >
-                    <Text style={styles.pwToggleText}>
-                      {showPw ? 'HIDE' : 'SHOW'}
-                    </Text>
+                    <Text style={styles.eyeText}>{showPw ? 'HIDE' : 'SHOW'}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
 
               <TouchableOpacity
-                style={[S.btnPrimary, loading && styles.disabled]}
+                style={styles.btnPrimary}
                 onPress={handleLogin}
                 disabled={loading}
                 activeOpacity={0.85}
@@ -258,34 +252,30 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                 {loading ? (
                   <ActivityIndicator color={C.white} />
                 ) : (
-                  <Text style={S.btnPrimaryText}>Sign In →</Text>
+                  <Text style={styles.btnPrimaryText}>Sign In →</Text>
                 )}
               </TouchableOpacity>
 
               <TouchableOpacity
                 onPress={() => setAuthMode('REGISTER')}
-                style={styles.switchBtn}
+                style={styles.linkBtn}
               >
-                <Text style={styles.switchText}>
+                <Text style={styles.mutedText}>
                   New to NestGST?{' '}
-                  <Text style={styles.switchLink}>Create an account</Text>
+                  <Text style={styles.linkText}>Create an account</Text>
                 </Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
-              <Text style={styles.title}>Create account</Text>
-              <Text style={styles.subtitle}>
+              <Text style={styles.subLink}>
                 Set up your NestGST workspace ·{' '}
-                <Text
-                  style={styles.switchLink}
-                  onPress={() => setAuthMode('LOGIN')}
-                >
+                <Text style={styles.linkText} onPress={() => setAuthMode('LOGIN')}>
                   Sign in
                 </Text>
               </Text>
 
-              <Text style={S.label}>Tax Mode</Text>
+              <Text style={styles.label}>Tax Mode</Text>
               <View style={styles.modeRow}>
                 {TAX_MODES.map((m) => {
                   const active = gstType === m.key;
@@ -303,188 +293,240 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                 })}
               </View>
 
-              <View style={styles.fieldGroup}>
-                <Text style={S.label}>Business / Shop Name</Text>
-                <TextInput
-                  style={S.input}
-                  value={companyName}
-                  onChangeText={setCompanyName}
-                  placeholder="Sharma Chai Corner"
-                />
+              <View style={styles.field}>
+                <Text style={styles.label}>Business / Shop Name</Text>
+                <View style={styles.inputRow}>
+                  <TextInput
+                    style={styles.input}
+                    value={companyName}
+                    onChangeText={setCompanyName}
+                    placeholder="Sharma Chai Corner"
+                    placeholderTextColor={C.textLight}
+                  />
+                </View>
               </View>
 
               {needsGstin && (
-                <View style={styles.fieldGroup}>
-                  <Text style={S.label}>GSTIN</Text>
-                  <TextInput
-                    style={S.input}
-                    value={gstin}
-                    onChangeText={setGstin}
-                    placeholder="27AABCU9603R1ZX"
-                    autoCapitalize="characters"
-                  />
+                <View style={styles.field}>
+                  <Text style={styles.label}>GSTIN</Text>
+                  <View style={styles.inputRow}>
+                    <TextInput
+                      style={styles.input}
+                      value={gstin}
+                      onChangeText={setGstin}
+                      placeholder="27AABCU9603R1ZX"
+                      placeholderTextColor={C.textLight}
+                      autoCapitalize="characters"
+                    />
+                  </View>
                 </View>
               )}
 
-              <View style={styles.fieldGroup}>
-                <Text style={S.label}>Owner Name</Text>
-                <TextInput
-                  style={S.input}
-                  value={ownerName}
-                  onChangeText={setOwnerName}
-                  placeholder="Rajesh Sharma"
-                />
-              </View>
-
-              <View style={styles.fieldGroup}>
-                <Text style={S.label}>Mobile</Text>
-                <TextInput
-                  style={S.input}
-                  value={mobile}
-                  onChangeText={setMobile}
-                  placeholder="9876543210"
-                  keyboardType="phone-pad"
-                />
-              </View>
-
-              <View style={styles.fieldGroup}>
-                <Text style={S.label}>Email</Text>
-                <TextInput
-                  style={S.input}
-                  value={regEmail}
-                  onChangeText={setRegEmail}
-                  placeholder="owner@shop.com"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
-              </View>
-
-              <View style={styles.fieldGroup}>
-                <Text style={S.label}>Password</Text>
-                <View style={styles.pwWrap}>
+              <View style={styles.field}>
+                <Text style={styles.label}>Owner Name</Text>
+                <View style={styles.inputRow}>
                   <TextInput
-                    style={styles.pwInput}
+                    style={styles.input}
+                    value={ownerName}
+                    onChangeText={setOwnerName}
+                    placeholder="Rajesh Sharma"
+                    placeholderTextColor={C.textLight}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.field}>
+                <Text style={styles.label}>Mobile</Text>
+                <View style={styles.inputRow}>
+                  <TextInput
+                    style={styles.input}
+                    value={mobile}
+                    onChangeText={setMobile}
+                    placeholder="9876543210"
+                    placeholderTextColor={C.textLight}
+                    keyboardType="phone-pad"
+                  />
+                </View>
+              </View>
+
+              <View style={styles.field}>
+                <Text style={styles.label}>Email</Text>
+                <View style={styles.inputRow}>
+                  <TextInput
+                    style={styles.input}
+                    value={regEmail}
+                    onChangeText={setRegEmail}
+                    placeholder="you@company.com"
+                    placeholderTextColor={C.textLight}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                  />
+                </View>
+              </View>
+
+              <View style={styles.field}>
+                <Text style={styles.label}>Password</Text>
+                <View style={styles.inputRow}>
+                  <TextInput
+                    style={styles.input}
                     value={regPassword}
                     onChangeText={setRegPassword}
-                    placeholder="Min 8 characters"
+                    placeholder="Create a strong password"
                     placeholderTextColor={C.textLight}
                     secureTextEntry={!showRegPw}
                   />
                   <TouchableOpacity
                     onPress={() => setShowRegPw((v) => !v)}
-                    style={styles.pwToggle}
+                    style={styles.eyeBtn}
                   >
-                    <Text style={styles.pwToggleText}>
-                      {showRegPw ? 'HIDE' : 'SHOW'}
-                    </Text>
+                    <Text style={styles.eyeText}>{showRegPw ? 'HIDE' : 'SHOW'}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
 
               <TouchableOpacity
-                style={[S.btnPrimary, loading && styles.disabled]}
+                style={styles.btnPrimary}
                 onPress={handleRegister}
                 disabled={loading}
               >
                 {loading ? (
                   <ActivityIndicator color={C.white} />
                 ) : (
-                  <Text style={S.btnPrimaryText}>Create Account →</Text>
+                  <Text style={styles.btnPrimaryText}>Create Account →</Text>
                 )}
               </TouchableOpacity>
             </>
           )}
-
-          <Text style={styles.legal}>
-            © 2026 Pixelate Nest ·{' '}
-            <Text
-              style={styles.legalLink}
-              onPress={() =>
-                Linking.openURL(
-                  'https://www.pixelatenest.com/legal/privacy-policy.html',
-                )
-              }
-            >
-              Privacy
-            </Text>{' '}
-            ·{' '}
-            <Text
-              style={styles.legalLink}
-              onPress={() =>
-                Linking.openURL(
-                  'https://www.pixelatenest.com/legal/terms-of-service.html',
-                )
-              }
-            >
-              Terms
-            </Text>
-          </Text>
         </Animated.View>
+
+        <Text style={styles.legal}>
+          By signing in you agree to the{' '}
+          <Text
+            style={styles.linkText}
+            onPress={() =>
+              Linking.openURL('https://www.pixelatenest.com/legal/privacy-policy.html')
+            }
+          >
+            Privacy Policy
+          </Text>{' '}
+          &{' '}
+          <Text
+            style={styles.linkText}
+            onPress={() =>
+              Linking.openURL('https://www.pixelatenest.com/legal/terms-of-service.html')
+            }
+          >
+            Terms of Service
+          </Text>
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: C.white },
-  hero: {
-    backgroundColor: C.primaryDark,
+  screen: { flex: 1, backgroundColor: '#ffffff' },
+  scroll: {
+    flexGrow: 1,
     paddingHorizontal: 24,
-    paddingVertical: 24,
-    borderBottomWidth: 3,
-    borderBottomColor: C.black,
+    backgroundColor: '#ffffff',
+    justifyContent: 'center',
   },
-  heroTopRow: {
-    flexDirection: 'row',
+  lottieSlot: {
     alignItems: 'center',
-    marginBottom: 14,
-  },
-  heroLogo: {
-    width: 170,
-    height: 54,
-    backgroundColor: C.white,
-    borderWidth: 2,
-    borderColor: C.black,
-    borderRadius: 8,
-  },
-  heroHeadline: {
-    fontSize: 21,
-    fontWeight: '400',
-    color: C.white,
-    lineHeight: 27,
-    marginBottom: 12,
-  },
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: {
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-  },
-  pillText: { color: C.white, fontSize: 11, fontWeight: '400' },
-  formWrap: { padding: 22, flex: 1 },
-  segRow: {
-    flexDirection: 'row',
-    borderWidth: 2,
-    borderColor: C.black,
-    borderRadius: 8,
-    overflow: 'hidden',
     marginBottom: 18,
   },
-  segBtn: {
-    flex: 1,
-    paddingVertical: 11,
+  logo: {
+    width: 190,
+    height: 58,
+    marginBottom: 12,
+  },
+  pillRow: {
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
+  pill: {
+    borderWidth: 2,
+    borderColor: C.black,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: '#EFF5FF',
+  },
+  pillText: {
+    fontFamily: FONT.regular,
+    fontSize: 11,
+    fontWeight: '400',
+    color: C.primary,
+  },
+  cardTitle: {
+    fontFamily: FONT.regular,
+    fontSize: 34,
+    fontWeight: '400',
+    color: '#000000',
+    marginBottom: 16,
+  },
+  subLink: {
+    fontFamily: FONT.regular,
+    fontSize: 13,
+    fontWeight: '400',
+    color: C.textLight,
+    marginBottom: 16,
+  },
+  field: { marginBottom: 14 },
+  label: {
+    fontFamily: FONT.regular,
+    fontSize: 12,
+    fontWeight: '400',
+    color: C.black,
+    marginBottom: 6,
+  },
+  inputRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    borderWidth: 2,
+    borderRadius: 8,
+    borderRightWidth: 4,
+    borderBottomWidth: 4,
+    borderRightColor: '#0A0A0A',
+    borderBottomColor: '#0A0A0A',
+    borderColor: C.black,
     backgroundColor: C.white,
   },
-  segActiveBlue: { backgroundColor: C.primaryDark },
-  segActiveOrange: { backgroundColor: C.secondary },
-  segText: { fontSize: 13, fontWeight: '400', color: C.black },
-  title: { fontSize: 24, fontWeight: '400', color: C.black, marginBottom: 4 },
-  subtitle: { fontSize: 12, color: C.textLight, marginBottom: 18 },
-  fieldGroup: { marginBottom: 14 },
+  input: {
+    flex: 1,
+    fontFamily: FONT.regular,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 14,
+    fontWeight: '400',
+    color: C.black,
+  },
+  eyeBtn: { paddingHorizontal: 14, paddingVertical: 12 },
+  eyeText: { fontFamily: FONT.regular, fontSize: 11, fontWeight: '400', color: C.primary },
+  btnPrimary: {
+    backgroundColor: C.primary,
+    borderWidth: 2,
+    borderRadius: 8,
+    borderRightWidth: 4,
+    borderBottomWidth: 4,
+    borderRightColor: '#0A0A0A',
+    borderBottomColor: '#0A0A0A',
+    borderColor: C.black,
+    paddingVertical: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 6,
+  },
+  btnPrimaryText: {
+    fontFamily: FONT.regular,
+    color: C.white,
+    fontWeight: '400',
+    fontSize: 14,
+  },
   modeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
   modeChip: {
     borderWidth: 2,
@@ -494,41 +536,17 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     backgroundColor: C.white,
   },
-  modeChipActive: { backgroundColor: C.primaryDark },
-  modeText: { fontSize: 11, fontWeight: '400', color: C.black },
-  pwWrap: {
-    flexDirection: 'row',
-    borderWidth: 2,
-    borderColor: C.black,
-    borderRadius: 8,
-    backgroundColor: C.white,
-    overflow: 'hidden',
-  },
-  pwInput: {
-    flex: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 14,
-    fontWeight: '400',
-    color: C.black,
-  },
-  pwToggle: {
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-    borderLeftWidth: 2,
-    borderLeftColor: C.black,
-    backgroundColor: '#F9FAFB',
-  },
-  pwToggleText: { fontSize: 11, fontWeight: '400', color: C.black },
-  disabled: { opacity: 0.6 },
-  switchBtn: { marginTop: 18, alignItems: 'center' },
-  switchText: { fontSize: 13, color: C.textLight },
-  switchLink: { color: C.primaryDark, fontWeight: '400' },
+  modeChipActive: { backgroundColor: C.primary },
+  modeText: { fontFamily: FONT.regular, fontSize: 11, fontWeight: '400', color: C.black },
+  linkBtn: { marginTop: 18, alignItems: 'center' },
+  mutedText: { fontFamily: FONT.regular, fontSize: 13, fontWeight: '400', color: C.textLight },
+  linkText: { fontFamily: FONT.regular, fontSize: 13, fontWeight: '400', color: C.primary },
   legal: {
     marginTop: 22,
     textAlign: 'center',
+    fontFamily: FONT.regular,
     fontSize: 11,
+    fontWeight: '400',
     color: C.textLight,
   },
-  legalLink: { color: C.primaryDark, fontWeight: '400' },
 });
