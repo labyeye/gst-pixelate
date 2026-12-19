@@ -1,0 +1,161 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { gstAPI } from '../api/client';
+import { useAuth } from '../contexts/AuthContext';
+import { C, S } from '../theme';
+
+interface Props {
+  onNavigateTab: (tab: 'POS' | 'STOCK' | 'BILLS' | 'MORE') => void;
+}
+
+export default function DashboardScreen({ onNavigateTab }: Props) {
+  const { tenant } = useAuth();
+  const [data, setData] = useState<any>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fade = useRef(new Animated.Value(0)).current;
+
+  const load = async () => {
+    setRefreshing(true);
+    try {
+      const res = await gstAPI.dashboard();
+      setData(res);
+    } catch {
+      // ignore offline/init
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+    Animated.timing(fade, {
+      toValue: 1,
+      duration: 380,
+      useNativeDriver: true,
+    }).start();
+  }, [fade]);
+
+  const isGst = data?.isGstEnabled !== false;
+  const fmt = (n: number) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+
+  return (
+    <ScrollView
+      style={S.screen}
+      contentContainerStyle={styles.pad}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
+    >
+      <Animated.View style={{ opacity: fade }}>
+        {/* Header Banner */}
+        <View style={styles.banner}>
+          <Text style={styles.bannerTitle}>{tenant?.companyName || 'NestGST'}</Text>
+          <Text style={styles.bannerSub}>
+            Mode: {tenant?.gstType || 'NON_GST'} • {tenant?.industryProfile || 'GENERAL'}
+          </Text>
+        </View>
+
+        {/* Quick Actions */}
+        <View style={styles.actionsRow}>
+          <TouchableOpacity
+            style={[S.btnOrange, styles.actionBtn]}
+            onPress={() => onNavigateTab('POS')}
+          >
+            <Text style={S.btnPrimaryText}>⚡ Fast POS</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[S.btnSecondary, styles.actionBtn]}
+            onPress={() => onNavigateTab('STOCK')}
+          >
+            <Text style={S.btnSecondaryText}>📦 Stock</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[S.btnSecondary, styles.actionBtn]}
+            onPress={() => onNavigateTab('MORE')}
+          >
+            <Text style={S.btnSecondaryText}>🛒 PO / Exp</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Mode-aware KPI Grid */}
+        <View style={styles.grid}>
+          {isGst ? (
+            <>
+              <View style={[S.card, styles.kpi]}>
+                <Text style={S.label}>Month Revenue</Text>
+                <Text style={styles.kpiVal}>{fmt(data?.monthRevenue)}</Text>
+                <Text style={S.small}>GST: {fmt(data?.monthGST)}</Text>
+              </View>
+              <View style={[S.card, styles.kpi]}>
+                <Text style={S.label}>Today Cash + UPI</Text>
+                <Text style={styles.kpiVal}>
+                  {fmt((data?.todayCash || 0) + (data?.todayUpi || 0))}
+                </Text>
+                <Text style={S.small}>{data?.todayBills || 0} bills today</Text>
+              </View>
+              <View style={[S.card, styles.kpi]}>
+                <Text style={S.label}>Receivables</Text>
+                <Text style={styles.kpiVal}>{fmt(data?.pendingReceivables)}</Text>
+                <Text style={S.small}>Pending + Partial</Text>
+              </View>
+              <View style={[S.card, styles.kpi]}>
+                <Text style={S.label}>Returns</Text>
+                <Text style={styles.kpiVal}>{data?.returnsFiled || 0} Filed</Text>
+                <Text style={S.small}>{data?.returnsPending || 0} Pending</Text>
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={[S.card, styles.kpi]}>
+                <Text style={S.label}>Today&apos;s Sales</Text>
+                <Text style={styles.kpiVal}>{fmt(data?.todayTotal)}</Text>
+                <Text style={S.small}>{data?.todayBills || 0} bills</Text>
+              </View>
+              <View style={[S.card, styles.kpi]}>
+                <Text style={S.label}>Cash Drawer</Text>
+                <Text style={styles.kpiVal}>{fmt(data?.todayCash)}</Text>
+                <Text style={S.small}>Today cash</Text>
+              </View>
+              <View style={[S.card, styles.kpi]}>
+                <Text style={S.label}>UPI / QR</Text>
+                <Text style={styles.kpiVal}>{fmt(data?.todayUpi)}</Text>
+                <Text style={S.small}>Today digital</Text>
+              </View>
+              <View style={[S.card, styles.kpi]}>
+                <Text style={S.label}>Khata Due</Text>
+                <Text style={styles.kpiVal}>{fmt(data?.totalKhataReceivable)}</Text>
+                <Text style={S.small}>Customer udhaar</Text>
+              </View>
+            </>
+          )}
+        </View>
+      </Animated.View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  pad: { padding: 16 },
+  banner: {
+    backgroundColor: C.primaryDark,
+    borderWidth: 2,
+    borderColor: C.black,
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 14,
+  },
+  bannerTitle: { fontSize: 20, fontWeight: '800', color: C.white },
+  bannerSub: { fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.8)', marginTop: 4 },
+  actionsRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
+  actionBtn: { flex: 1 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  kpi: { width: '48.5%' },
+  kpiVal: { fontSize: 20, fontWeight: '800', color: C.primaryDark, marginVertical: 4 },
+});
