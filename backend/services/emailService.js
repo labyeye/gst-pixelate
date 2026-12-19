@@ -23,6 +23,28 @@ async function sendMail(to, subject, html) {
   await transport.sendMail({ from: FROM, to, subject, html });
 }
 
+exports.sendWelcomeEmail = async (to, ownerName, companyName, gstType = "NON_GST") => {
+  const loginUrl = process.env.CLIENT_URL || "http://localhost:5173";
+  const html = `
+    <div style="font-family:'DM Sans',Arial,sans-serif;max-width:520px;margin:0 auto;border:2px solid #000;box-shadow:4px 4px 0 #0a0a0a;padding:28px;background:#fff">
+      <h2 style="color:#024BAB;margin-top:0">Welcome to NestGST, ${ownerName}!</h2>
+      <p>Your workspace <strong>${companyName}</strong> is now live in <strong>${gstType.replace(/_/g, " ")}</strong> mode with a <strong>14-day free trial</strong>.</p>
+      <div style="background:#EFF5FF;border:2px solid #000;padding:14px;margin:18px 0;font-size:13px">
+        <div style="margin-bottom:6px"><strong>What you can do right away:</strong></div>
+        <div>• Create 1-tap Fast POS bills &amp; 80mm thermal receipts</div>
+        <div>• Track customer Khata (udhaar) &amp; daily Cash/UPI shift close</div>
+        <div>• Manage Stock, Recipes (BOM), Purchase Orders &amp; Expenses</div>
+        <div>• Switch between Non-GST, Composition &amp; Regular GST anytime</div>
+      </div>
+      <a href="${loginUrl}/pos" style="display:inline-block;background:#024BAB;color:#fff;padding:12px 22px;text-decoration:none;border:2px solid #000;font-size:14px">
+        Open NestGST Dashboard →
+      </a>
+      <hr style="border:1px solid #eee;margin:24px 0"/>
+      <p style="color:#666;font-size:12px;margin:0">NestGST by Pixelate Nest · Kalahanu Tech Studios LLP</p>
+    </div>`;
+  await sendMail(to, `Welcome to NestGST — ${companyName} is ready!`, html);
+};
+
 exports.sendOTPEmail = async (to, otp, companyName) => {
   const html = `
     <div style="font-family:sans-serif;max-width:480px;margin:0 auto;border:2px solid #000;padding:32px">

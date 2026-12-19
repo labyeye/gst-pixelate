@@ -15,7 +15,11 @@ const {
   DEFAULT_TAX_RATES,
 } = require("../utils/helpers");
 const { validateGSTIN } = require("../utils/taxEngine");
-const { sendOTPEmail, sendPasswordResetEmail } = require("../services/emailService");
+const {
+  sendWelcomeEmail,
+  sendOTPEmail,
+  sendPasswordResetEmail,
+} = require("../services/emailService");
 
 // POST /api/auth/register
 router.post("/register", async (req, res) => {
@@ -120,6 +124,7 @@ router.post("/register", async (req, res) => {
       expiresAt: new Date(Date.now() + 10 * 60 * 1000),
     });
     sendOTPEmail(email, otp.code, companyName).catch(console.error);
+    sendWelcomeEmail(email, ownerName, companyName, resolvedGstType).catch(console.error);
     console.log(`[DEV] Email OTP for ${email}: ${otp.code}`);
 
     res.status(201).json({
