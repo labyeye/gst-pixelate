@@ -2,8 +2,8 @@ import { Platform } from 'react-native';
 
 const DEFAULT_BASE_URL =
   Platform.OS === 'android'
-    ? 'http://10.0.2.2:5000/api'
-    : 'http://localhost:5000/api';
+    ? 'http://10.0.2.2:3500/api'
+    : 'http://localhost:3500/api';
 
 let authToken: string | null = null;
 
