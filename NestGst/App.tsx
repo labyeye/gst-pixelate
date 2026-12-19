@@ -3,6 +3,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -16,7 +17,19 @@ import POSScreen from './src/screens/POSScreen';
 import InventoryScreen from './src/screens/InventoryScreen';
 import BillsKhataScreen from './src/screens/BillsKhataScreen';
 import MoreScreen from './src/screens/MoreScreen';
-import { C } from './src/theme';
+import { C, FONT } from './src/theme';
+
+// App-wide default so any Text/TextInput renders in DM Sans like NestHR
+(Text as any).defaultProps = (Text as any).defaultProps || {};
+(Text as any).defaultProps.style = [
+  { fontFamily: FONT.regular },
+  (Text as any).defaultProps.style,
+];
+(TextInput as any).defaultProps = (TextInput as any).defaultProps || {};
+(TextInput as any).defaultProps.style = [
+  { fontFamily: FONT.regular },
+  (TextInput as any).defaultProps.style,
+];
 
 type Tab = 'HOME' | 'POS' | 'STOCK' | 'BILLS' | 'MORE';
 

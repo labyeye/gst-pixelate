@@ -1,5 +1,12 @@
 import { StyleSheet } from 'react-native';
 
+export const FONT = {
+  regular: 'DMSans-Regular',
+  medium: 'DMSans-Medium',
+  semiBold: 'DMSans-SemiBold',
+  bold: 'DMSans-Bold',
+};
+
 export const C = {
   primary: '#044bab',
   primaryDark: '#024BAB',
@@ -37,19 +44,20 @@ export const S = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
   },
-  h1: { fontSize: 22, fontWeight: '700', color: C.black },
-  h2: { fontSize: 18, fontWeight: '700', color: C.black },
-  h3: { fontSize: 15, fontWeight: '700', color: C.black },
+  h1: { fontFamily: FONT.bold, fontSize: 22, fontWeight: '400', color: C.black },
+  h2: { fontFamily: FONT.bold, fontSize: 18, fontWeight: '400', color: C.black },
+  h3: { fontFamily: FONT.bold, fontSize: 15, fontWeight: '400', color: C.black },
   label: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    fontWeight: '400',
     color: C.black,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     marginBottom: 6,
   },
-  body: { fontSize: 14, fontWeight: '500', color: C.black },
-  small: { fontSize: 12, fontWeight: '500', color: C.textLight },
+  body: { fontFamily: FONT.medium, fontSize: 14, fontWeight: '400', color: C.black },
+  small: { fontFamily: FONT.medium, fontSize: 12, fontWeight: '400', color: C.textLight },
   btnPrimary: {
     backgroundColor: C.primary,
     borderWidth: 2,

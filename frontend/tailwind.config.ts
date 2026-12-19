@@ -7,8 +7,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Space Grotesk"', "system-ui", "sans-serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: ["DM Sans", "system-ui", "-apple-system", "sans-serif"],
+        display: ["DM Sans", "system-ui", "sans-serif"],
       },
       colors: {
         primary: { DEFAULT: "#024BAB", foreground: "#ffffff" },
@@ -22,7 +22,11 @@ const config: Config = {
         success: { DEFAULT: "#16A34A", foreground: "#ffffff" },
         warning: { DEFAULT: "#F59E0B", foreground: "#0a0a0a" },
       },
-      borderRadius: { lg: "0", md: "0", sm: "0" },
+      borderRadius: {
+        lg: "0.5rem",
+        md: "calc(0.5rem - 2px)",
+        sm: "calc(0.5rem - 4px)",
+      },
       boxShadow: {
         nb: "4px 4px 0px #0a0a0a",
         "nb-sm": "2px 2px 0px #0a0a0a",
