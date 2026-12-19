@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+dist/
+.next/
+build/
+.DS_Store
+*.log
+npm-debug.log*
+NestGst/ios/build/
+NestGst/ios/Pods/
+NestGst/android/build/
+NestGst/android/app/build/
+NestGst/android/.gradle/
+NestGst/android/app/.cxx/
+NestGst/vendor/

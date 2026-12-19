@@ -1,0 +1,123 @@
+const mongoose = require("mongoose");
+
+const tenantSchema = new mongoose.Schema(
+  {
+    companyName: { type: String, required: true, trim: true },
+    slug: { type: String, required: true, unique: true, lowercase: true },
+    gstin: { type: String, uppercase: true, trim: true },
+    pan: { type: String, uppercase: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true },
+    mobile: { type: String, required: true },
+    address: String,
+    city: String,
+    state: String,
+    pincode: String,
+    country: { type: String, default: "India" },
+    gstType: {
+      type: String,
+      enum: [
+        "NON_GST",
+        "UNREGISTERED",
+        "REGULAR",
+        "COMPOSITION",
+        "SEZ",
+        "EXEMPT",
+        "EXPORT",
+      ],
+      default: "REGULAR",
+    },
+    industryProfile: {
+      type: String,
+      enum: [
+        "GENERAL",
+        "MICRO_RETAIL",
+        "RESTAURANT",
+        "KIRANA",
+        "PHARMA",
+        "MANUFACTURING",
+        "WHOLESALE",
+        "SERVICES",
+        "SUBSCRIPTIONS",
+      ],
+      default: "GENERAL",
+    },
+    businessType: String,
+    logo: String,
+    upiId: { type: String, trim: true },
+    upiName: { type: String, trim: true },
+    bankDetails: {
+      accountName: String,
+      accountNumber: String,
+      ifsc: String,
+      bankName: String,
+      branch: String,
+    },
+    status: {
+      type: String,
+      enum: ["TRIAL", "ACTIVE", "SUSPENDED", "CANCELLED"],
+      default: "TRIAL",
+    },
+    plan: {
+      type: String,
+      enum: ["STARTER", "GROWTH", "ENTERPRISE"],
+      default: "STARTER",
+    },
+    trialEndsAt: Date,
+    subscriptionEndsAt: Date,
+    razorpayCustomerId: String,
+    emailVerified: { type: Boolean, default: false },
+    mobileVerified: { type: Boolean, default: false },
+    onboardingComplete: { type: Boolean, default: false },
+    currentFY: String,
+    settings: {
+      invoicePrefix: { type: String, default: "INV" },
+      invoiceCounter: { type: Number, default: 0 },
+      seriesCounters: { type: Map, of: Number, default: {} },
+      seriesLocks: { type: Map, of: Boolean, default: {} },
+      simpleCounterMode: { type: Boolean, default: false },
+      roundOffMode: {
+        type: String,
+        enum: ["AUTO", "UP", "DOWN", "NONE"],
+        default: "AUTO",
+      },
+      printTemplate: {
+        type: String,
+        enum: ["A4", "THERMAL_80MM", "THERMAL_58MM"],
+        default: "A4",
+      },
+      enableHsnSac: { type: Boolean, default: true },
+      enableInventory: { type: Boolean, default: true },
+      enableBatchExpiry: { type: Boolean, default: false },
+      enableKot: { type: Boolean, default: false },
+      enableKhata: { type: Boolean, default: true },
+      lockedBeforeDate: Date,
+      compositionRate: { type: Number, default: 1 },
+      lutNumber: String,
+      lutValidTill: Date,
+      currency: { type: String, default: "INR" },
+      dateFormat: { type: String, default: "DD/MM/YYYY" },
+      timezone: { type: String, default: "Asia/Kolkata" },
+    },
+    tally: {
+      enabled: { type: Boolean, default: false },
+      host: { type: String, default: "http://localhost" },
+      port: { type: Number, default: 9000 },
+      companyName: { type: String, default: "" },
+      accessKey: { type: String, default: "" }, // optional shared secret stored in Tally (not a password — Tally has no native auth)
+      lastSyncAt: { type: Date },
+      lastPingAt: { type: Date },
+      lastPingOk: { type: Boolean, default: false },
+    },
+  },
+  { timestamps: true },
+);
+
+tenantSchema.index(
+  { gstin: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { gstin: { $type: "string", $gt: "" } },
+  },
+);
+
+module.exports = mongoose.model("Tenant", tenantSchema);

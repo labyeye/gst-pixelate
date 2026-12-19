@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap");
+
+@layer base {
+  :root {
+    /* NestGST Primary: Emerald Green */
+    --background: 140 20% 97%;
+    --foreground: 0 0% 4%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 4%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 4%;
+
+    --primary: 158 84% 28%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Saffron accent */
+    --secondary: 30 100% 50%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 140 15% 92%;
+    --muted-foreground: 0 0% 38%;
+
+    --accent: 30 100% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --success: 142 72% 42%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 4%;
+
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 4%;
+    --input: 0 0% 4%;
+    --ring: 158 84% 28%;
+
+    --radius: 0rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family:
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    @apply font-bold tracking-tight;
+  }
+}
+
+@layer utilities {
+  /* Neubrutalism shadows */
+  .nb-shadow {
+    box-shadow: 4px 4px 0px #0a0a0a;
+  }
+  .nb-shadow-sm {
+    box-shadow: 2px 2px 0px #0a0a0a;
+  }
+  .nb-shadow-lg {
+    box-shadow: 6px 6px 0px #0a0a0a;
+  }
+  .nb-shadow-green {
+    box-shadow: 4px 4px 0px #047857;
+  }
+  .nb-shadow-orange {
+    box-shadow: 4px 4px 0px #f97316;
+  }
+
+  /* Cards */
+  .nb-card {
+    @apply bg-white border-2 border-black;
+    box-shadow: 4px 4px 0px #0a0a0a;
+  }
+  .nb-card-hover {
+    @apply transition-all duration-150;
+  }
+  .nb-card-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px #0a0a0a;
+  }
+
+  /* Buttons */
+  .nb-btn {
+    @apply border-2 border-black font-bold transition-all duration-100;
+    box-shadow: 3px 3px 0px #0a0a0a;
+  }
+  .nb-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px #0a0a0a;
+  }
+  .nb-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px #0a0a0a;
+  }
+
+  /* Inputs */
+  .nb-input {
+    @apply border-2 border-black bg-white font-medium rounded-none;
+    box-shadow: 2px 2px 0px #0a0a0a;
+  }
+  .nb-input:focus {
+    outline: none;
+    box-shadow: 3px 3px 0px #047857;
+    border-color: #047857;
+  }
+
+  /* Badges */
+  .nb-badge {
+    @apply border-2 border-black font-bold text-xs px-2 py-0.5;
+    box-shadow: 2px 2px 0px #0a0a0a;
+  }
+
+  /* Tag variants */
+  .nb-tag-green {
+    @apply bg-[#047857] text-white;
+  }
+  .nb-tag-orange {
+    @apply bg-[#F97316] text-white;
+  }
+  .nb-tag-blue {
+    @apply bg-[#1D4ED8] text-white;
+  }
+  .nb-tag-red {
+    @apply bg-[#EF4444] text-white;
+  }
+  .nb-tag-yellow {
+    @apply bg-[#FFD60A] text-black;
+  }
+  .nb-tag-purple {
+    @apply bg-[#A855F7] text-white;
+  }
+  .nb-tag-white {
+    @apply bg-white text-black;
+  }
+  .nb-tag-teal {
+    @apply bg-[#0D9488] text-white;
+  }
+  .nb-tag-lime {
+    @apply bg-[#A3E635] text-black;
+  }
+  .nb-tag-indigo {
+    @apply bg-[#6366F1] text-white;
+  }
+
+  /* Sidebar active item */
+  .nb-nav-active {
+    @apply bg-[#047857] text-white border-2 border-black;
+    box-shadow: 2px 2px 0px #0a0a0a;
+  }
+
+  /* Scrollbar */
+  .nb-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .nb-scroll::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+  .nb-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border: 1px solid black;
+  }
+}
