@@ -812,18 +812,34 @@ router.get("/invoices/:id/thermal", protect, async (req, res) => {
     const invoice = await GSTInvoice.findOne({
       _id: req.params.id,
       tenantId: req.tenant._id,
-    }).populate("customerId", "name mobile gstin");
+    })
+      .populate("customerId", "name mobile gstin")
+      .populate("branchId", "name address city state pincode mobile")
+      .populate("createdBy", "name");
     if (!invoice) return res.status(404).json({ message: "Invoice not found" });
 
     const isNonGst = ["NON_GST", "COMPOSITION", "EXEMPT"].includes(invoice.taxMode);
+    const branch = invoice.branchId;
+    const addrParts = [
+      branch?.address || req.tenant.address,
+      branch?.city || req.tenant.city,
+      branch?.state || req.tenant.state,
+      branch?.pincode || req.tenant.pincode,
+    ].filter(Boolean);
+
     res.json({
       template: req.tenant.settings?.printTemplate || "THERMAL_80MM",
       business: {
         name: req.tenant.companyName,
-        address: req.tenant.address,
-        city: req.tenant.city,
-        mobile: req.tenant.mobile,
+        branchName: branch?.name || "Main Counter",
+        location: addrParts.join(", "),
+        address: branch?.address || req.tenant.address,
+        city: branch?.city || req.tenant.city,
+        state: branch?.state || req.tenant.state,
+        pincode: branch?.pincode || req.tenant.pincode,
+        mobile: branch?.mobile || req.tenant.mobile,
         gstin: isNonGst ? null : req.tenant.gstin,
+        upiId: req.tenant.upiId || null,
       },
       documentTitle:
         invoice.invoiceType === "CASH_MEMO"
@@ -831,10 +847,16 @@ router.get("/invoices/:id/thermal", protect, async (req, res) => {
           : invoice.invoiceType === "BILL_OF_SUPPLY"
             ? "BILL OF SUPPLY"
             : invoice.invoiceType.replace(/_/g, " "),
+      taxMode: invoice.taxMode,
       invoiceNumber: invoice.invoiceNumber,
       tokenNumber: invoice.tokenNumber,
-      date: invoice.invoiceDate,
+      orderMode: invoice.orderMode || "COUNTER",
+      tableNumber: invoice.tableNumber || null,
+      date: invoice.createdAt || invoice.invoiceDate,
+      cashier: invoice.createdBy?.name || req.user.name,
       customer: invoice.customerId?.name || invoice.customerName || "Walk-in",
+      customerMobile: invoice.customerId?.mobile || null,
+      customerGstin: invoice.customerId?.gstin || null,
       items: invoice.lineItems.map((i) => ({
         name: i.description,
         qty: i.quantity,
@@ -844,9 +866,16 @@ router.get("/invoices/:id/thermal", protect, async (req, res) => {
         total: i.total,
       })),
       subTotal: invoice.subTotal,
+      discountAmount: invoice.discountAmount || 0,
+      cgstAmount: isNonGst ? 0 : invoice.cgstAmount || 0,
+      sgstAmount: isNonGst ? 0 : invoice.sgstAmount || 0,
+      igstAmount: isNonGst ? 0 : invoice.igstAmount || 0,
       taxTotal: isNonGst ? 0 : +(invoice.cgstAmount + invoice.sgstAmount + invoice.igstAmount).toFixed(2),
-      roundOff: invoice.roundOff,
+      roundOff: invoice.roundOff || 0,
       totalAmount: invoice.totalAmount,
+      paidAmount: invoice.paidAmount || 0,
+      paymentStatus: invoice.paymentStatus,
+      paymentModes: (invoice.payments || []).map((p) => p.mode),
       upiQrString: invoice.upiQrString,
       isNonGst,
     });

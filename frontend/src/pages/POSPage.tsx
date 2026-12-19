@@ -196,22 +196,69 @@ export default function POSPage() {
   const handlePrintThermal = async (invoiceId: string) => {
     const r = await gstAPI.getThermalReceipt(invoiceId);
     const d = r.data;
-    const win = window.open("", "_blank", "width=360,height=600");
+    const is58mm = d.template === "THERMAL_58MM";
+    const widthPx = is58mm ? "205px" : "290px";
+    const dt = new Date(d.date || Date.now());
+    const dateStr = dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    const timeStr = dt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+    const payModeStr = d.paymentModes?.length
+      ? d.paymentModes.join(", ")
+      : d.paymentStatus === "PENDING"
+        ? "KHATA / UDHAAR"
+        : "CASH";
+
+    const win = window.open("", "_blank", "width=380,height=680");
     if (!win) return;
     win.document.write(`
       <html><head><title>${d.invoiceNumber}</title>
-      <style>body{font-family:monospace;font-size:12px;width:280px;margin:8px auto;} hr{border:none;border-top:1px dashed #000;} .row{display:flex;justify-content:space-between;}</style>
+      <style>
+        @page { margin: 2mm; }
+        body { font-family: 'Courier New', monospace; font-size: ${is58mm ? "11px" : "12px"}; width: ${widthPx}; margin: 6px auto; color: #000; }
+        hr { border: none; border-top: 1px dashed #000; margin: 6px 0; }
+        .row { display: flex; justify-content: space-between; gap: 6px; margin: 2px 0; }
+        .sub { font-size: 10px; color: #333; padding-left: 8px; }
+        .center { text-align: center; }
+        .bold { font-weight: bold; }
+      </style>
       </head><body>
-      <center><strong>${d.business.name}</strong><br/>${d.business.address || ""}<br/>${d.business.gstin ? `GSTIN: ${d.business.gstin}<br/>` : ""}<strong>${d.documentTitle}</strong></center>
+      <div class="center">
+        <div class="bold" style="font-size:15px;">${d.business.name}</div>
+        ${d.business.location ? `<div>${d.business.location}</div>` : ""}
+        ${d.business.mobile ? `<div>Ph: ${d.business.mobile}</div>` : ""}
+        ${d.business.gstin ? `<div>GSTIN: ${d.business.gstin}</div>` : ""}
+        <div class="bold" style="margin-top:4px;border:1px solid #000;display:inline-block;padding:1px 8px;">${d.documentTitle}</div>
+      </div>
       <hr/>
-      <div>Bill: ${d.invoiceNumber} ${d.tokenNumber ? `| Token #${d.tokenNumber}` : ""}</div>
-      <div>Customer: ${d.customer}</div>
+      <div class="row"><span>Bill: <b>${d.invoiceNumber}</b></span><span>${d.tokenNumber ? `Token: <b>#${d.tokenNumber}</b>` : ""}</span></div>
+      <div class="row"><span>Date: ${dateStr}</span><span>Time: ${timeStr}</span></div>
+      <div class="row"><span>Mode: ${String(d.orderMode || "COUNTER").replace("_", " ")}${d.tableNumber ? ` (${d.tableNumber})` : ""}</span><span>By: ${d.cashier || "Staff"}</span></div>
+      <div>Customer: ${d.customer}${d.customerMobile ? ` (${d.customerMobile})` : ""}</div>
       <hr/>
-      ${d.items.map((i: { name: string; qty: number; total: number }) => `<div class="row"><span>${i.name} x${i.qty}</span><span>₹${i.total}</span></div>`).join("")}
+      <div class="row bold"><span>Item</span><span>Amt</span></div>
+      ${d.items
+        .map(
+          (i: { name: string; qty: number; rate: number; modifiers?: { name: string; price: number }[]; total: number }) =>
+            `<div class="row"><span>${i.name} (${i.qty} x ₹${i.rate})</span><span>₹${i.total}</span></div>` +
+            (i.modifiers?.length
+              ? `<div class="sub">+ ${i.modifiers.map((m) => `${m.name} ₹${m.price}`).join(", ")}</div>`
+              : ""),
+        )
+        .join("")}
       <hr/>
-      ${!d.isNonGst ? `<div class="row"><span>Tax</span><span>₹${d.taxTotal}</span></div>` : ""}
-      <div class="row"><strong>TOTAL</strong><strong>₹${d.totalAmount}</strong></div>
-      <center><p>Thank you! Visit again</p></center>
+      <div class="row"><span>Subtotal</span><span>₹${d.subTotal}</span></div>
+      ${d.discountAmount > 0 ? `<div class="row"><span>Discount</span><span>-₹${d.discountAmount}</span></div>` : ""}
+      ${!d.isNonGst && d.cgstAmount > 0 ? `<div class="row"><span>CGST</span><span>₹${d.cgstAmount}</span></div>` : ""}
+      ${!d.isNonGst && d.sgstAmount > 0 ? `<div class="row"><span>SGST</span><span>₹${d.sgstAmount}</span></div>` : ""}
+      ${!d.isNonGst && d.igstAmount > 0 ? `<div class="row"><span>IGST</span><span>₹${d.igstAmount}</span></div>` : ""}
+      ${d.roundOff ? `<div class="row"><span>Round Off</span><span>₹${d.roundOff}</span></div>` : ""}
+      <div class="row bold" style="font-size:14px;border-top:1px solid #000;padding-top:4px;margin-top:4px;"><span>GRAND TOTAL</span><span>₹${d.totalAmount}</span></div>
+      <div class="row"><span>Payment: ${payModeStr}</span><span>${d.paymentStatus}</span></div>
+      <hr/>
+      <div class="center">
+        ${d.business.upiId ? `<div>UPI ID: <b>${d.business.upiId}</b></div>` : ""}
+        <div style="margin-top:4px;">Thank you! Visit again</div>
+        <div style="font-size:10px;">Powered by NestGST</div>
+      </div>
       <script>window.print();</script>
       </body></html>
     `);
