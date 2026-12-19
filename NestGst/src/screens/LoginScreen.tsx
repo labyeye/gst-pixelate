@@ -51,6 +51,7 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
   const [regEmail, setRegEmail] = useState('');
   const [mobile, setMobile] = useState('');
   const [regPassword, setRegPassword] = useState('');
+  const [showRegPw, setShowRegPw] = useState(false);
 
   const entrance = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -369,13 +370,24 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
 
               <View style={styles.fieldGroup}>
                 <Text style={S.label}>Password</Text>
-                <TextInput
-                  style={S.input}
-                  value={regPassword}
-                  onChangeText={setRegPassword}
-                  placeholder="Min 8 characters"
-                  secureTextEntry
-                />
+                <View style={styles.pwWrap}>
+                  <TextInput
+                    style={styles.pwInput}
+                    value={regPassword}
+                    onChangeText={setRegPassword}
+                    placeholder="Min 8 characters"
+                    placeholderTextColor={C.textLight}
+                    secureTextEntry={!showRegPw}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowRegPw((v) => !v)}
+                    style={styles.pwToggle}
+                  >
+                    <Text style={styles.pwToggleText}>
+                      {showRegPw ? 'HIDE' : 'SHOW'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
 
               <TouchableOpacity

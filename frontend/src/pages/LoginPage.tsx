@@ -63,6 +63,7 @@ export default function LoginPage({
   const [tfaCode, setTfaCode] = useState("");
 
   // Register state (inline on same page like NestHR)
+  const [showRegPw, setShowRegPw] = useState(false);
   const [regForm, setRegForm] = useState({
     companyName: "",
     gstType: "NON_GST",
@@ -451,10 +452,14 @@ export default function LoginPage({
                       type="text"
                       value={regForm.gstin}
                       onChange={(e) =>
-                        setRegForm((f) => ({ ...f, gstin: e.target.value }))
+                        setRegForm((f) => ({
+                          ...f,
+                          gstin: e.target.value.toUpperCase(),
+                        }))
                       }
                       placeholder="27AABCU9603R1ZX"
-                      className="border-2 border-black w-full px-3 py-2 text-sm bg-white"
+                      maxLength={15}
+                      className="border-2 border-black w-full px-3 py-2 text-sm bg-white uppercase"
                       required
                     />
                   </div>
@@ -513,17 +518,60 @@ export default function LoginPage({
                   <label className="block text-[11px] font-bold text-black uppercase mb-1">
                     Password
                   </label>
-                  <input
-                    type="password"
-                    value={regForm.password}
-                    onChange={(e) =>
-                      setRegForm((f) => ({ ...f, password: e.target.value }))
-                    }
-                    placeholder="Min 8 characters"
-                    className="border-2 border-black w-full px-3 py-2 text-sm bg-white"
-                    required
-                  />
+                  <div className="flex border-2 border-black no-nb bg-white rounded-lg overflow-hidden">
+                    <input
+                      type={showRegPw ? "text" : "password"}
+                      value={regForm.password}
+                      onChange={(e) =>
+                        setRegForm((f) => ({ ...f, password: e.target.value }))
+                      }
+                      placeholder="Min 8 characters"
+                      minLength={6}
+                      className="flex-1 px-3 py-2 text-sm bg-white outline-none"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRegPw((v) => !v)}
+                      className="px-3 border-l-2 border-black hover:bg-gray-50 transition-colors"
+                    >
+                      {showRegPw ? (
+                        <EyeOff className="w-4 h-4 text-black" />
+                      ) : (
+                        <Eye className="w-4 h-4 text-black" />
+                      )}
+                    </button>
+                  </div>
                 </div>
+
+                <label className="flex items-start gap-2 text-xs text-gray-600 pt-1">
+                  <input
+                    type="checkbox"
+                    required
+                    className="mt-0.5 accent-[#024BAB]"
+                  />
+                  <span>
+                    I agree to the{" "}
+                    <a
+                      href="https://www.pixelatenest.com/legal/terms-of-service.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-[#024BAB] hover:underline"
+                    >
+                      Terms of Service
+                    </a>{" "}
+                    and{" "}
+                    <a
+                      href="https://www.pixelatenest.com/legal/privacy-policy.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-[#024BAB] hover:underline"
+                    >
+                      Privacy Policy
+                    </a>
+                    .
+                  </span>
+                </label>
 
                 <button
                   type="submit"
