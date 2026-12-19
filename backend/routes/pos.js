@@ -32,9 +32,21 @@ router.get("/quick-items", protect, async (req, res) => {
       ];
     }
     const products = await Product.find(filter)
+      .populate("bom.productId", "name currentStock unit")
       .sort({ isQuickTap: -1, name: 1 })
       .limit(100);
-    res.json({ products });
+
+    const enriched = products.map((p) => {
+      const obj = p.toObject();
+      if (Array.isArray(obj.bom) && obj.bom.length > 0) {
+        const capacities = obj.bom
+          .filter((b) => b.productId && b.qty > 0)
+          .map((b) => Math.floor((b.productId.currentStock || 0) / b.qty));
+        obj.canMakeUnits = capacities.length ? Math.min(...capacities) : null;
+      }
+      return obj;
+    });
+    res.json({ products: enriched });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

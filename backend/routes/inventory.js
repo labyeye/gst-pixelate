@@ -50,24 +50,25 @@ router.get("/products", protect, async (req, res) => {
 router.post("/products", protect, async (req, res) => {
   try {
     const { openingStock, openingRate, ...rest } = req.body;
+    const initialStock = Number(openingStock ?? rest.currentStock ?? 0);
     const product = await Product.create({
       ...rest,
       tenantId: req.tenant._id,
       createdBy: req.user._id,
-      currentStock: openingStock || 0,
+      currentStock: initialStock,
     });
 
     // Log opening stock movement
-    if (openingStock > 0) {
+    if (initialStock > 0) {
       await StockMovement.create({
         tenantId: req.tenant._id,
         productId: product._id,
         type: "OPENING",
-        qty: openingStock,
+        qty: initialStock,
         rate: openingRate || product.purchasePrice || 0,
-        value: openingStock * (openingRate || product.purchasePrice || 0),
+        value: initialStock * (openingRate || product.purchasePrice || 0),
         stockBefore: 0,
-        stockAfter: openingStock,
+        stockAfter: initialStock,
         notes: "Opening stock",
         createdBy: req.user._id,
       });

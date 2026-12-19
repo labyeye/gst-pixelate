@@ -27,6 +27,7 @@ interface Product {
   gstRate: number;
   unit: string;
   isQuickTap?: boolean;
+  canMakeUnits?: number | null;
   addons?: Addon[];
 }
 interface CartItem {
@@ -335,10 +336,16 @@ export default function POSPage() {
                 <div className="font-bold text-sm leading-tight">{p.name}</div>
                 <div className="flex items-center justify-between mt-2">
                   <span className="font-mono font-bold text-[#024BAB]">₹{p.sellingPrice}</span>
-                  {!isNonGst && p.gstRate > 0 && (
-                    <span className="text-[10px] bg-gray-100 px-1.5 py-0.5 font-semibold">
-                      +{p.gstRate}% GST
+                  {p.canMakeUnits !== undefined && p.canMakeUnits !== null ? (
+                    <span className={`text-[10px] px-1.5 py-0.5 font-semibold ${p.canMakeUnits <= 10 ? "bg-red-100 text-red-700" : "bg-green-100 text-green-800"}`}>
+                      ~{p.canMakeUnits} left
                     </span>
+                  ) : (
+                    !isNonGst && p.gstRate > 0 && (
+                      <span className="text-[10px] bg-gray-100 px-1.5 py-0.5 font-semibold">
+                        +{p.gstRate}% GST
+                      </span>
+                    )
                   )}
                 </div>
               </button>

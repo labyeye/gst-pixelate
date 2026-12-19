@@ -111,7 +111,11 @@ type Tab =
 const GST_RATES = [0, 3, 5, 12, 18, 28];
 const UNITS = [
   "NOS",
+  "CUP",
+  "PLATE",
+  "GRAM",
   "KG",
+  "ML",
   "LTR",
   "MTR",
   "BOX",
