@@ -9,6 +9,8 @@ import {
   View,
 } from 'react-native';
 import { gstAPI, khataAPI } from '../api/client';
+import ScreenLayout from '../components/common/ScreenLayout';
+import { BookOpen } from 'lucide-react-native';
 import { C, S } from '../theme';
 
 export default function BillsKhataScreen() {
@@ -55,57 +57,59 @@ export default function BillsKhataScreen() {
   };
 
   return (
-    <ScrollView
-      style={S.screen}
-      contentContainerStyle={styles.pad}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
-    >
-      <View style={styles.segRow}>
-        <TouchableOpacity
-          style={[styles.segBtn, tab === 'BILLS' && styles.segActive]}
-          onPress={() => setTab('BILLS')}
-        >
-          <Text style={[styles.segText, tab === 'BILLS' && { color: C.white }]}>
-            Recent Bills
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.segBtn, tab === 'KHATA' && styles.segActive]}
-          onPress={() => setTab('KHATA')}
-        >
-          <Text style={[styles.segText, tab === 'KHATA' && { color: C.white }]}>
-            Khata (₹{khata.totalReceivable})
-          </Text>
-        </TouchableOpacity>
-      </View>
+    <ScreenLayout title="Bills & Khata" icon={BookOpen}>
+      <ScrollView
+        style={S.screen}
+        contentContainerStyle={styles.pad}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
+      >
+        <View style={styles.segRow}>
+          <TouchableOpacity
+            style={[styles.segBtn, tab === 'BILLS' && styles.segActive]}
+            onPress={() => setTab('BILLS')}
+          >
+            <Text style={[styles.segText, tab === 'BILLS' && { color: C.white }]}>
+              Recent Bills
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.segBtn, tab === 'KHATA' && styles.segActive]}
+            onPress={() => setTab('KHATA')}
+          >
+            <Text style={[styles.segText, tab === 'KHATA' && { color: C.white }]}>
+              Khata (₹{khata.totalReceivable})
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-      {tab === 'BILLS'
-        ? invoices.map((inv) => (
-            <View key={inv._id} style={S.card}>
-              <View style={S.rowBetween}>
-                <Text style={S.h3}>{inv.invoiceNumber}</Text>
-                <Text style={[S.h3, { color: C.primaryDark }]}>₹{inv.totalAmount}</Text>
+        {tab === 'BILLS'
+          ? invoices.map((inv) => (
+              <View key={inv._id} style={S.card}>
+                <View style={S.rowBetween}>
+                  <Text style={S.h3}>{inv.invoiceNumber}</Text>
+                  <Text style={[S.h3, { color: C.primaryDark }]}>₹{inv.totalAmount}</Text>
+                </View>
+                <Text style={S.small}>
+                  {inv.invoiceType?.replace(/_/g, ' ')} • {inv.customerId?.name || inv.customerName || 'Walk-in'} • {inv.status}
+                </Text>
               </View>
-              <Text style={S.small}>
-                {inv.invoiceType?.replace(/_/g, ' ')} • {inv.customerId?.name || inv.customerName || 'Walk-in'} • {inv.status}
-              </Text>
-            </View>
-          ))
-        : khata.customers.map((c) => (
-            <View key={c._id} style={[S.card, S.rowBetween]}>
-              <View>
-                <Text style={S.h3}>{c.name}</Text>
-                <Text style={S.small}>{c.mobile || 'No mobile'}</Text>
+            ))
+          : khata.customers.map((c) => (
+              <View key={c._id} style={[S.card, S.rowBetween]}>
+                <View>
+                  <Text style={S.h3}>{c.name}</Text>
+                  <Text style={S.small}>{c.mobile || 'No mobile'}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', gap: 6 }}>
+                  <Text style={[S.h3, { color: C.danger }]}>₹{c.khataBalance}</Text>
+                  <TouchableOpacity style={styles.settleBtn} onPress={() => settle(c)}>
+                    <Text style={styles.settleText}>Settle</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-              <View style={{ alignItems: 'flex-end', gap: 6 }}>
-                <Text style={[S.h3, { color: C.danger }]}>₹{c.khataBalance}</Text>
-                <TouchableOpacity style={styles.settleBtn} onPress={() => settle(c)}>
-                  <Text style={styles.settleText}>Settle</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          ))}
-    </ScrollView>
+            ))}
+      </ScrollView>
+    </ScreenLayout>
   );
 }
 

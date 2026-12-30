@@ -11,6 +11,8 @@ import {
   View,
 } from 'react-native';
 import { inventoryAPI } from '../api/client';
+import ScreenLayout from '../components/common/ScreenLayout';
+import { Package, Plus } from 'lucide-react-native';
 import { C, S } from '../theme';
 
 export default function InventoryScreen() {
@@ -89,166 +91,181 @@ export default function InventoryScreen() {
     : products;
 
   return (
-    <ScrollView
-      style={S.screen}
-      contentContainerStyle={styles.pad}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
+    <ScreenLayout title="Inventory & Stock" icon={Package}
+      right={
+        <TouchableOpacity style={styles.addBtn} onPress={() => setModalOpen(true)}>
+          <Plus size={14} color={C.white} />
+          <Text style={S.btnPrimaryText}>Add Item</Text>
+        </TouchableOpacity>
+      }
     >
-      <View style={[S.rowBetween, { marginBottom: 12 }]}>
-        <Text style={S.h2}>📦 Inventory & Stock</Text>
-        <TouchableOpacity style={S.btnPrimary} onPress={() => setModalOpen(true)}>
-          <Text style={S.btnPrimaryText}>+ Add Item</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Summary Strip */}
-      <View style={styles.summaryRow}>
-        <View style={[S.card, styles.sumBox]}>
-          <Text style={S.label}>Total SKUs</Text>
-          <Text style={styles.sumVal}>{summary?.totalProducts ?? products.length}</Text>
+      <ScrollView
+        style={S.screen}
+        contentContainerStyle={styles.pad}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
+      >
+        {/* Summary Strip */}
+        <View style={styles.summaryRow}>
+          <View style={[S.card, styles.sumBox]}>
+            <Text style={S.label}>Total SKUs</Text>
+            <Text style={styles.sumVal}>{summary?.totalProducts ?? products.length}</Text>
+          </View>
+          <View style={[S.card, styles.sumBox]}>
+            <Text style={S.label}>Low Stock</Text>
+            <Text style={[styles.sumVal, { color: C.danger }]}>
+              {summary?.lowStockCount ??
+                products.filter((p) => (p.currentStock || 0) <= (p.minStock || 5)).length}
+            </Text>
+          </View>
         </View>
-        <View style={[S.card, styles.sumBox]}>
-          <Text style={S.label}>Low Stock</Text>
-          <Text style={[styles.sumVal, { color: C.danger }]}>
-            {summary?.lowStockCount ??
-              products.filter((p) => (p.currentStock || 0) <= (p.minStock || 5)).length}
-          </Text>
+
+        {/* Search & Filter */}
+        <View style={styles.filterRow}>
+          <TextInput
+            style={[S.input, { flex: 1 }]}
+            value={search}
+            onChangeText={setSearch}
+            onSubmitEditing={load}
+            placeholder="Search item or SKU..."
+          />
+          <TouchableOpacity
+            style={[styles.filterBtn, lowOnly && styles.filterActive]}
+            onPress={() => setLowOnly((v) => !v)}
+          >
+            <Text style={[styles.filterText, lowOnly && { color: C.white }]}>Low</Text>
+          </TouchableOpacity>
         </View>
-      </View>
 
-      {/* Search & Filter */}
-      <View style={styles.filterRow}>
-        <TextInput
-          style={[S.input, { flex: 1 }]}
-          value={search}
-          onChangeText={setSearch}
-          onSubmitEditing={load}
-          placeholder="Search item or SKU..."
-        />
-        <TouchableOpacity
-          style={[styles.filterBtn, lowOnly && styles.filterActive]}
-          onPress={() => setLowOnly((v) => !v)}
-        >
-          <Text style={[styles.filterText, lowOnly && { color: C.white }]}>Low</Text>
-        </TouchableOpacity>
-      </View>
-
-      {visible.map((p) => {
-        const isLow = (p.currentStock || 0) <= (p.minStock || 5);
-        return (
-          <View key={p._id} style={S.card}>
-            <View style={S.rowBetween}>
-              <View style={{ flex: 1, paddingRight: 8 }}>
-                <Text style={S.h3}>{p.name}</Text>
-                <Text style={S.small}>
-                  SKU: {p.sku} • Sell ₹{p.sellingPrice} • Buy ₹{p.purchasePrice || 0}
-                </Text>
+        {visible.map((p) => {
+          const isLow = (p.currentStock || 0) <= (p.minStock || 5);
+          return (
+            <View key={p._id} style={S.card}>
+              <View style={S.rowBetween}>
+                <View style={{ flex: 1, paddingRight: 8 }}>
+                  <Text style={S.h3}>{p.name}</Text>
+                  <Text style={S.small}>
+                    SKU: {p.sku} • Sell ₹{p.sellingPrice} • Buy ₹{p.purchasePrice || 0}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text
+                    style={[
+                      styles.stockBadge,
+                      { color: isLow ? C.danger : C.primaryDark },
+                    ]}
+                  >
+                    {p.currentStock ?? 0} {p.unit || 'NOS'}
+                  </Text>
+                </View>
               </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text
-                  style={[
-                    styles.stockBadge,
-                    { color: isLow ? C.danger : C.primaryDark },
-                  ]}
+              <View style={styles.adjRow}>
+                <TouchableOpacity
+                  style={styles.adjBtn}
+                  onPress={() => adjust(p, -1)}
                 >
-                  {p.currentStock ?? 0} {p.unit || 'NOS'}
-                </Text>
+                  <Text style={styles.adjText}>-1</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.adjBtn}
+                  onPress={() => adjust(p, 1)}
+                >
+                  <Text style={styles.adjText}>+1</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.adjBtn}
+                  onPress={() => adjust(p, 10)}
+                >
+                  <Text style={styles.adjText}>+10</Text>
+                </TouchableOpacity>
               </View>
             </View>
-            <View style={styles.adjRow}>
-              <TouchableOpacity
-                style={styles.adjBtn}
-                onPress={() => adjust(p, -1)}
-              >
-                <Text style={styles.adjText}>-1</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.adjBtn}
-                onPress={() => adjust(p, 1)}
-              >
-                <Text style={styles.adjText}>+1</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.adjBtn}
-                onPress={() => adjust(p, 10)}
-              >
-                <Text style={styles.adjText}>+10</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        );
-      })}
+          );
+        })}
 
-      <Modal visible={modalOpen} animationType="slide" transparent>
-        <View style={styles.modalBackdrop}>
-          <View style={[S.card, styles.modalCard]}>
-            <Text style={[S.h2, { marginBottom: 12 }]}>Add Product</Text>
-            <TextInput
-              style={[S.input, styles.gap]}
-              value={name}
-              onChangeText={setName}
-              placeholder="Product Name (e.g. Masala Chai)"
-            />
-            <TextInput
-              style={[S.input, styles.gap]}
-              value={sku}
-              onChangeText={setSku}
-              placeholder="SKU / Barcode (optional)"
-            />
-            <View style={[styles.row2, styles.gap]}>
+        <Modal visible={modalOpen} animationType="slide" transparent>
+          <View style={styles.modalBackdrop}>
+            <View style={[S.card, styles.modalCard]}>
+              <Text style={[S.h2, { marginBottom: 12 }]}>Add Product</Text>
               <TextInput
-                style={[S.input, { flex: 1 }]}
-                value={sellingPrice}
-                onChangeText={setSellingPrice}
-                placeholder="Sell ₹"
-                keyboardType="numeric"
+                style={[S.input, styles.gap]}
+                value={name}
+                onChangeText={setName}
+                placeholder="Product Name (e.g. Masala Chai)"
               />
               <TextInput
-                style={[S.input, { flex: 1 }]}
-                value={purchasePrice}
-                onChangeText={setPurchasePrice}
-                placeholder="Buy ₹"
-                keyboardType="numeric"
+                style={[S.input, styles.gap]}
+                value={sku}
+                onChangeText={setSku}
+                placeholder="SKU / Barcode (optional)"
               />
-            </View>
-            <View style={[styles.row2, styles.gap]}>
-              <TextInput
-                style={[S.input, { flex: 1 }]}
-                value={currentStock}
-                onChangeText={setCurrentStock}
-                placeholder="Opening Stock"
-                keyboardType="numeric"
-              />
-              <TextInput
-                style={[S.input, { flex: 1 }]}
-                value={gstRate}
-                onChangeText={setGstRate}
-                placeholder="GST %"
-                keyboardType="numeric"
-              />
-            </View>
-            <View style={styles.row2}>
-              <TouchableOpacity
-                style={[S.btnSecondary, { flex: 1 }]}
-                onPress={() => setModalOpen(false)}
-              >
-                <Text style={S.btnSecondaryText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[S.btnPrimary, { flex: 1 }]}
-                onPress={handleAdd}
-              >
-                <Text style={S.btnPrimaryText}>Save</Text>
-              </TouchableOpacity>
+              <View style={[styles.row2, styles.gap]}>
+                <TextInput
+                  style={[S.input, { flex: 1 }]}
+                  value={sellingPrice}
+                  onChangeText={setSellingPrice}
+                  placeholder="Sell ₹"
+                  keyboardType="numeric"
+                />
+                <TextInput
+                  style={[S.input, { flex: 1 }]}
+                  value={purchasePrice}
+                  onChangeText={setPurchasePrice}
+                  placeholder="Buy ₹"
+                  keyboardType="numeric"
+                />
+              </View>
+              <View style={[styles.row2, styles.gap]}>
+                <TextInput
+                  style={[S.input, { flex: 1 }]}
+                  value={currentStock}
+                  onChangeText={setCurrentStock}
+                  placeholder="Opening Stock"
+                  keyboardType="numeric"
+                />
+                <TextInput
+                  style={[S.input, { flex: 1 }]}
+                  value={gstRate}
+                  onChangeText={setGstRate}
+                  placeholder="GST %"
+                  keyboardType="numeric"
+                />
+              </View>
+              <View style={styles.row2}>
+                <TouchableOpacity
+                  style={[S.btnSecondary, { flex: 1 }]}
+                  onPress={() => setModalOpen(false)}
+                >
+                  <Text style={S.btnSecondaryText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[S.btnPrimary, { flex: 1 }]}
+                  onPress={handleAdd}
+                >
+                  <Text style={S.btnPrimaryText}>Save</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
-      </Modal>
-    </ScrollView>
+        </Modal>
+      </ScrollView>
+    </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
+  addBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: C.primary,
+    borderWidth: 2,
+    borderRadius: 8,
+    borderRightWidth: 4,
+    borderBottomWidth: 4,
+    borderColor: C.black,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
   pad: { padding: 16 },
   summaryRow: { flexDirection: 'row', gap: 10 },
   sumBox: { flex: 1 },

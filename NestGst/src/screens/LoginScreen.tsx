@@ -18,6 +18,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
 import { authAPI } from '../api/client';
 import { C, FONT } from '../theme';
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  LogIn,
+  ArrowRight,
+  ArrowLeft,
+  Store,
+  User,
+  Smartphone,
+  FileText,
+  UserPlus,
+} from 'lucide-react-native';
 
 // Drop your custom Lottie JSON in src/assets/lottie/login.json and swap the hero box with <LottieView> once lottie-react-native is linked.
 const logoNoBg = require('../assets/images/NestGSTLogoNoBG.png');
@@ -193,7 +207,10 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                 {loading ? (
                   <ActivityIndicator color={C.white} />
                 ) : (
-                  <Text style={styles.btnPrimaryText}>Verify →</Text>
+                  <>
+                    <ArrowRight size={16} color={C.white} />
+                    <Text style={styles.btnPrimaryText}>Verify Code</Text>
+                  </>
                 )}
               </TouchableOpacity>
               <TouchableOpacity
@@ -203,7 +220,10 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                 }}
                 style={styles.linkBtn}
               >
-                <Text style={styles.linkText}>← Back to login</Text>
+                <View style={styles.backRow}>
+                  <ArrowLeft size={14} color={C.primary} />
+                  <Text style={styles.linkText}>Back to login</Text>
+                </View>
               </TouchableOpacity>
             </>
           ) : authMode === 'LOGIN' ? (
@@ -211,6 +231,7 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
               <View style={styles.field}>
                 <Text style={styles.label}>Email</Text>
                 <View style={styles.inputRow}>
+                  <Mail size={16} color={C.textMuted} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     value={email}
@@ -226,6 +247,7 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
               <View style={styles.field}>
                 <Text style={styles.label}>Password</Text>
                 <View style={styles.inputRow}>
+                  <Lock size={16} color={C.textMuted} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     value={password}
@@ -238,7 +260,11 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                     onPress={() => setShowPw((v) => !v)}
                     style={styles.eyeBtn}
                   >
-                    <Text style={styles.eyeText}>{showPw ? 'HIDE' : 'SHOW'}</Text>
+                    {showPw ? (
+                      <EyeOff size={16} color={C.textMuted} />
+                    ) : (
+                      <Eye size={16} color={C.textMuted} />
+                    )}
                   </TouchableOpacity>
                 </View>
               </View>
@@ -252,7 +278,10 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                 {loading ? (
                   <ActivityIndicator color={C.white} />
                 ) : (
-                  <Text style={styles.btnPrimaryText}>Sign In →</Text>
+                  <>
+                    <LogIn size={16} color={C.white} />
+                    <Text style={styles.btnPrimaryText}>Sign In</Text>
+                  </>
                 )}
               </TouchableOpacity>
 
@@ -296,6 +325,7 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
               <View style={styles.field}>
                 <Text style={styles.label}>Business / Shop Name</Text>
                 <View style={styles.inputRow}>
+                  <Store size={16} color={C.textMuted} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     value={companyName}
@@ -310,6 +340,7 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                 <View style={styles.field}>
                   <Text style={styles.label}>GSTIN</Text>
                   <View style={styles.inputRow}>
+                    <FileText size={16} color={C.textMuted} style={styles.inputIcon} />
                     <TextInput
                       style={styles.input}
                       value={gstin}
@@ -325,6 +356,7 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
               <View style={styles.field}>
                 <Text style={styles.label}>Owner Name</Text>
                 <View style={styles.inputRow}>
+                  <User size={16} color={C.textMuted} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     value={ownerName}
@@ -338,6 +370,7 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
               <View style={styles.field}>
                 <Text style={styles.label}>Mobile</Text>
                 <View style={styles.inputRow}>
+                  <Smartphone size={16} color={C.textMuted} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     value={mobile}
@@ -352,6 +385,7 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
               <View style={styles.field}>
                 <Text style={styles.label}>Email</Text>
                 <View style={styles.inputRow}>
+                  <Mail size={16} color={C.textMuted} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     value={regEmail}
@@ -367,6 +401,7 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
               <View style={styles.field}>
                 <Text style={styles.label}>Password</Text>
                 <View style={styles.inputRow}>
+                  <Lock size={16} color={C.textMuted} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     value={regPassword}
@@ -379,7 +414,11 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                     onPress={() => setShowRegPw((v) => !v)}
                     style={styles.eyeBtn}
                   >
-                    <Text style={styles.eyeText}>{showRegPw ? 'HIDE' : 'SHOW'}</Text>
+                    {showRegPw ? (
+                      <EyeOff size={16} color={C.textMuted} />
+                    ) : (
+                      <Eye size={16} color={C.textMuted} />
+                    )}
                   </TouchableOpacity>
                 </View>
               </View>
@@ -392,7 +431,10 @@ export default function LoginScreen({ onGoRegister: _onGoRegister }: { onGoRegis
                 {loading ? (
                   <ActivityIndicator color={C.white} />
                 ) : (
-                  <Text style={styles.btnPrimaryText}>Create Account →</Text>
+                  <>
+                    <UserPlus size={16} color={C.white} />
+                    <Text style={styles.btnPrimaryText}>Create Account</Text>
+                  </>
                 )}
               </TouchableOpacity>
             </>
@@ -495,17 +537,18 @@ const styles = StyleSheet.create({
     borderColor: C.black,
     backgroundColor: C.white,
   },
+  inputIcon: { marginLeft: 12 },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   input: {
     flex: 1,
     fontFamily: FONT.regular,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 12,
     fontSize: 14,
     fontWeight: '400',
     color: C.black,
   },
   eyeBtn: { paddingHorizontal: 14, paddingVertical: 12 },
-  eyeText: { fontFamily: FONT.regular, fontSize: 11, fontWeight: '400', color: C.primary },
   btnPrimary: {
     backgroundColor: C.primary,
     borderWidth: 2,
@@ -519,6 +562,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
     marginTop: 6,
   },
   btnPrimaryText: {

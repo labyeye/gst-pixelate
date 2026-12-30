@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+export * from './responsive';
 
 export const FONT = {
   regular: 'DMSans-Regular',
@@ -16,7 +17,8 @@ export const C = {
   danger: '#EF4444',
   black: '#000000',
   white: '#ffffff',
-  bg: '#EFF5FF',
+  bg: '#ffffff',
+  tint: '#EFF5FF',
   card: '#ffffff',
   border: '#000000',
   textMuted: '#374151',

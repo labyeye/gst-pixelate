@@ -10,9 +10,10 @@ import {
   View,
 } from 'react-native';
 import { purchaseAPI } from '../api/client';
+import ScreenLayout from '../components/common/ScreenLayout';
 import { C, S } from '../theme';
 
-export default function PurchaseScreen({ onBack }: { onBack?: () => void }) {
+export default function PurchaseScreen({ navigation }: any) {
   const [tab, setTab] = useState<'PO' | 'BILLS' | 'VENDORS'>('PO');
   const [orders, setOrders] = useState<any[]>([]);
   const [bills, setBills] = useState<any[]>([]);
@@ -94,130 +95,123 @@ export default function PurchaseScreen({ onBack }: { onBack?: () => void }) {
   };
 
   return (
-    <ScrollView
-      style={S.screen}
-      contentContainerStyle={styles.pad}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
-    >
-      <View style={[S.rowBetween, { marginBottom: 12 }]}>
-        <Text style={S.h2}>🛒 Purchase Orders & Bills</Text>
-        {onBack && (
-          <TouchableOpacity style={S.btnSecondary} onPress={onBack}>
-            <Text style={S.btnSecondaryText}>← Back</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      <View style={styles.segRow}>
-        {(['PO', 'BILLS', 'VENDORS'] as const).map((t) => (
-          <TouchableOpacity
-            key={t}
-            onPress={() => setTab(t)}
-            style={[styles.segBtn, tab === t && styles.segActive]}
-          >
-            <Text style={[styles.segText, tab === t && { color: C.white }]}>
-              {t === 'PO' ? 'Orders' : t === 'BILLS' ? 'Bills' : 'Vendors'}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {tab === 'PO' && (
-        <>
-          <View style={S.card}>
-            <Text style={S.label}>Quick Purchase Order</Text>
-            <TextInput
-              style={[S.input, styles.gap]}
-              value={poItem}
-              onChangeText={setPoItem}
-              placeholder="Item description (e.g. Tea Leaves 5kg)"
-            />
-            <View style={[styles.row2, styles.gap]}>
-              <TextInput
-                style={[S.input, { flex: 1 }]}
-                value={poQty}
-                onChangeText={setPoQty}
-                placeholder="Qty"
-                keyboardType="numeric"
-              />
-              <TextInput
-                style={[S.input, { flex: 1 }]}
-                value={poRate}
-                onChangeText={setPoRate}
-                placeholder="₹ Rate"
-                keyboardType="numeric"
-              />
-            </View>
-            <TouchableOpacity style={S.btnPrimary} onPress={createPO}>
-              <Text style={S.btnPrimaryText}>+ Create Purchase Order</Text>
+    <ScreenLayout title="Purchase Orders & Bills" onBack={() => navigation.goBack()}>
+      <ScrollView
+        style={S.screen}
+        contentContainerStyle={styles.pad}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
+      >
+        <View style={styles.segRow}>
+          {(['PO', 'BILLS', 'VENDORS'] as const).map((t) => (
+            <TouchableOpacity
+              key={t}
+              onPress={() => setTab(t)}
+              style={[styles.segBtn, tab === t && styles.segActive]}
+            >
+              <Text style={[styles.segText, tab === t && { color: C.white }]}>
+                {t === 'PO' ? 'Orders' : t === 'BILLS' ? 'Bills' : 'Vendors'}
+              </Text>
             </TouchableOpacity>
-          </View>
+          ))}
+        </View>
 
-          {orders.map((o) => (
-            <View key={o._id} style={S.card}>
+        {tab === 'PO' && (
+          <>
+            <View style={S.card}>
+              <Text style={S.label}>Quick Purchase Order</Text>
+              <TextInput
+                style={[S.input, styles.gap]}
+                value={poItem}
+                onChangeText={setPoItem}
+                placeholder="Item description (e.g. Tea Leaves 5kg)"
+              />
+              <View style={[styles.row2, styles.gap]}>
+                <TextInput
+                  style={[S.input, { flex: 1 }]}
+                  value={poQty}
+                  onChangeText={setPoQty}
+                  placeholder="Qty"
+                  keyboardType="numeric"
+                />
+                <TextInput
+                  style={[S.input, { flex: 1 }]}
+                  value={poRate}
+                  onChangeText={setPoRate}
+                  placeholder="₹ Rate"
+                  keyboardType="numeric"
+                />
+              </View>
+              <TouchableOpacity style={S.btnPrimary} onPress={createPO}>
+                <Text style={S.btnPrimaryText}>+ Create Purchase Order</Text>
+              </TouchableOpacity>
+            </View>
+
+            {orders.map((o) => (
+              <View key={o._id} style={S.card}>
+                <View style={S.rowBetween}>
+                  <Text style={S.h3}>{o.orderNumber}</Text>
+                  <Text style={[S.h3, { color: C.primaryDark }]}>₹{o.totalAmount}</Text>
+                </View>
+                <Text style={S.small}>
+                  {o.vendorId?.name || 'Vendor'} • {o.status}
+                </Text>
+                {o.status !== 'RECEIVED' && (
+                  <TouchableOpacity
+                    style={[S.btnSecondary, { marginTop: 10 }]}
+                    onPress={() => receivePO(o._id)}
+                  >
+                    <Text style={S.btnSecondaryText}>✓ Mark Received</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            ))}
+          </>
+        )}
+
+        {tab === 'BILLS' &&
+          bills.map((b) => (
+            <View key={b._id} style={S.card}>
               <View style={S.rowBetween}>
-                <Text style={S.h3}>{o.orderNumber}</Text>
-                <Text style={[S.h3, { color: C.primaryDark }]}>₹{o.totalAmount}</Text>
+                <Text style={S.h3}>{b.billNumber}</Text>
+                <Text style={[S.h3, { color: C.primaryDark }]}>₹{b.totalAmount}</Text>
               </View>
               <Text style={S.small}>
-                {o.vendorId?.name || 'Vendor'} • {o.status}
+                {b.vendorId?.name || 'Vendor'} • {b.paymentStatus}
               </Text>
-              {o.status !== 'RECEIVED' && (
-                <TouchableOpacity
-                  style={[S.btnSecondary, { marginTop: 10 }]}
-                  onPress={() => receivePO(o._id)}
-                >
-                  <Text style={S.btnSecondaryText}>✓ Mark Received</Text>
-                </TouchableOpacity>
-              )}
             </View>
           ))}
-        </>
-      )}
 
-      {tab === 'BILLS' &&
-        bills.map((b) => (
-          <View key={b._id} style={S.card}>
-            <View style={S.rowBetween}>
-              <Text style={S.h3}>{b.billNumber}</Text>
-              <Text style={[S.h3, { color: C.primaryDark }]}>₹{b.totalAmount}</Text>
+        {tab === 'VENDORS' && (
+          <>
+            <View style={S.card}>
+              <Text style={S.label}>Add Vendor / Supplier</Text>
+              <TextInput
+                style={[S.input, styles.gap]}
+                value={vendorName}
+                onChangeText={setVendorName}
+                placeholder="Vendor / Wholesaler Name"
+              />
+              <TextInput
+                style={[S.input, styles.gap]}
+                value={vendorMobile}
+                onChangeText={setVendorMobile}
+                placeholder="Mobile"
+                keyboardType="phone-pad"
+              />
+              <TouchableOpacity style={S.btnPrimary} onPress={createVendor}>
+                <Text style={S.btnPrimaryText}>+ Save Vendor</Text>
+              </TouchableOpacity>
             </View>
-            <Text style={S.small}>
-              {b.vendorId?.name || 'Vendor'} • {b.paymentStatus}
-            </Text>
-          </View>
-        ))}
-
-      {tab === 'VENDORS' && (
-        <>
-          <View style={S.card}>
-            <Text style={S.label}>Add Vendor / Supplier</Text>
-            <TextInput
-              style={[S.input, styles.gap]}
-              value={vendorName}
-              onChangeText={setVendorName}
-              placeholder="Vendor / Wholesaler Name"
-            />
-            <TextInput
-              style={[S.input, styles.gap]}
-              value={vendorMobile}
-              onChangeText={setVendorMobile}
-              placeholder="Mobile"
-              keyboardType="phone-pad"
-            />
-            <TouchableOpacity style={S.btnPrimary} onPress={createVendor}>
-              <Text style={S.btnPrimaryText}>+ Save Vendor</Text>
-            </TouchableOpacity>
-          </View>
-          {vendors.map((v) => (
-            <View key={v._id} style={S.card}>
-              <Text style={S.h3}>{v.name}</Text>
-              <Text style={S.small}>{v.mobile || v.gstin || 'Supplier'}</Text>
-            </View>
-          ))}
-        </>
-      )}
-    </ScrollView>
+            {vendors.map((v) => (
+              <View key={v._id} style={S.card}>
+                <Text style={S.h3}>{v.name}</Text>
+                <Text style={S.small}>{v.mobile || v.gstin || 'Supplier'}</Text>
+              </View>
+            ))}
+          </>
+        )}
+      </ScrollView>
+    </ScreenLayout>
   );
 }
 
